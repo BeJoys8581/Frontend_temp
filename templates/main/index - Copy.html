@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lorem ipsum dolor sit.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@tailwindcss/typography@0.5.2/dist/typography.min.css" rel="stylesheet">
+    <style>
+    :root {
+        /* Elegant Light Theme */
+        --bg-primary: #e6e6e6;      /* Very Light Cool Gray */
+        --text-primary: #1d2d3f;    /* Dark Slate Blue */
+        --bg-secondary: #f0f0f0;    /* White */
+        --text-secondary: #5b6c7f;  /* Medium Slate Blue */
+        --border-color: #e6eaf0;    /* Light Gray */
+        --input-bg: #ffffff;      /* White */
+        --input-text: #1d2d3f;    /* Dark Slate Blue */
+        --input-placeholder: #8a96a5;/* Grayish Blue */
+        --input-border: #d0d7e0;    /* Light-Medium Gray */
+        --button-bg: #737300;      /* Deep Teal */
+        --button-hover-bg: #0a9396;/* Lighter Teal */
+        --button-text: #ffffff;     /* White */
+        --sidebar-bg: rgb(29, 29, 29);      /* Very Light Cool Gray */
+        --sidebar-text: #1d2d3f;    /* Dark Slate Blue */
+        --sidebar-border: #e6eaf0;  /* Light Gray */
+        --header-bg: #ffffff;     /* White */
+        --header-border: #e6eaf0;  /* Light Gray */
+        --chat-bg-user: #eab2087b;      /* Deep Teal */
+        --chat-text-user: #000000;     /* White */
+        --chat-bg-bot: #e6eaf0;    /* Light Gray */
+        --chat-text-bot: #1d2d3f;    /* Dark Slate Blue */
+        --accent-color: #eab20857;     /* Deep Teal for focus rings, etc. */
+    }
+
+    html.dark {
+        /* Luxury Dark Theme */
+        --bg-primary: #0a192f;      /* Very Dark Navy */
+        --text-primary: #ccd6f6;    /* Light Slate */
+        --bg-secondary: #1c293f;    /* Lighter Navy */
+        --text-secondary: #8892b0;  /* Slate Gray */
+        --border-color: #233554;    /* Darker Slate */
+        --input-bg: #0a192f;      /* Very Dark Navy */
+        --input-text: #ccd6f6;    /* Light Slate */
+        --input-placeholder: #8892b0;/* Slate Gray */
+        --input-border: #233554;    /* Darker Slate */
+        --button-bg: #c5a47e;      /* Muted Gold */
+        --button-hover-bg: #d1b593;/* Lighter Muted Gold */
+        --button-text: #0a192f;     /* Dark Navy for text on gold button */
+        --sidebar-bg: #0a192f;      /* Very Dark Navy */
+        --sidebar-text: #ccd6f6;    /* Light Slate */
+        --sidebar-border: #2c3c58;  /* Darker Slate */
+        --header-bg: #112240;      /* Lighter Navy */
+        --header-border: #233554;  /* Darker Slate */
+        --chat-bg-user: #f1c131e7;      /* Muted Gold */
+        --chat-text-user: #ffffff;     /* Dark Navy for text on gold button */
+        --chat-bg-bot: #233554;    /* Darker Slate */
+        --chat-text-bot: #ccd6f6;    /* Light Slate */
+        --accent-color: #eab20857;     /* Muted Gold for focus rings, etc. */
+    }
+
+    body { font-family: 'Sarabun', sans-serif; background-color: var(--bg-primary); color: var(--text-primary); }
+    #sidebar { transition: transform 0.3s ease-in-out; background-color: var(--sidebar-bg); color: var(--sidebar-text); border-right: 1px solid var(--sidebar-border); }
+    .active-session { background-color: var(--accent-color); color: var(--button-text); }
+    .prose :where(code):not(:where([class~="not-prose"] *))::before, .prose :where(code):not(:where([class~="not-prose"] *))::after { content: ""; }
+    .message-fade-in { animation: fadeIn 0.4s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+    .ai-avatar { background-color: var(--chat-bg-bot); color: var(--chat-text-bot); }
+    .ai-message-content { background-color: var(--chat-bg-bot); }
+    .dark .prose { color: var(--chat-text-bot); }
+
+    /* Desktop Sidebar Hidden State */
+    @media (min-width: 1024px) {
+        .sidebar-hidden-desktop { width: 0 !important; padding: 0 !important; opacity: 0 !important; overflow: hidden; border-right: none; }
+    }
+    @keyframes fade-in-right { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes fade-out-right { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(100%); } }
+    .animate-fade-in-right { animation: fade-in-right 0.5s ease-out forwards; }
+    .animate-fade-out-right { animation: fade-out-right 0.5s ease-in forwards; }
+
+    .suggestion-button {
+        background-color: transparent;
+        color: var(--text-secondary);
+        border: 1px solid var(--border-color);
+        padding: 0.5rem 1rem;
+        border-radius: 9999px; /* full rounded */
+        cursor: pointer;
+        transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .suggestion-button:hover {
+        background-color: var(--accent-color);
+        color: var(--button-text);
+        border-color: var(--accent-color);
+    }
+
+    /* Restore bullet points within the prose class from Tailwind Typography plugin */
+    .prose ul {
+        list-style-type: disc;
+        padding-left: 1.5em; /* Adjust as needed */
+    }
+    .prose ul li::marker {
+        color: var(--text-secondary);
+    }
+    .prose ol {
+        list-style-type: decimal;
+        padding-left: 1.5em;
+    }
+    .prose li {
+        margin-top: 0.25em;
+        margin-bottom: 0.25em;
+    }
+    .prose ul ul, .prose ol ol {
+        margin-top: 0.5em;
+        margin-bottom: 0.5em;
+    }
+    
+    /* Custom focus rings to use accent color */
+    #messageInput:focus, #modelSelector:focus {
+        outline: none;
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 2px var(--accent-color);
+    }
+    </style>
+    <script>
+        // On page load or when changing themes, best to add inline in `head` to avoid FOUC
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark')
+        } else {
+          document.documentElement.classList.remove('dark')
+        }
+    </script>
+</head>
+
+<body style="background-color: var(--bg-primary); color: var(--text-primary);">
+    <div id="app-container" class="relative flex h-screen overflow-hidden group">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-64 flex-shrink-0 flex flex-col p-4 space-y-4 absolute inset-y-0 left-0 transform -translate-x-full z-30 transition-all duration-300 ease-in-out lg:relative lg:transform-none" style="background-color: var(--sidebar-bg); color: var(--sidebar-text);">
+            <div class="flex items-center justify-between">
+                 <h2 class="text-2xl font-bold text-white">Lorem, ipsum.</h2>
+                 <button id="sidebarClose" class="lg:hidden text-gray-400 hover:text-white"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <button id="newChatButton" class="w-full bg-yellow-500/90 hover:bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg flex items-center justify-center transition-colors">
+                <i class="fas fa-plus mr-2"></i> New Chat
+            </button>
+            <div class="flex-grow overflow-y-auto -mr-2 pr-2">
+                <h3 class="text-sm font-semibold text-gray-400 mb-2 px-2">Recently Chat</h3>
+                <ul id="chatSessionsList" class="space-y-1"></ul>
+            </div>
+            <div class="border-t border-gray-700 pt-4 space-y-2">
+                <a href="/profile" class="flex items-center text-gray-300 hover:text-white hover:bg-gray-700 p-2 rounded-md transition-colors"><i class="fas fa-user-circle w-5 text-center mr-3"></i> Profile</a>
+                <form action="/logout" method="post">
+                    <button type="submit" class="w-full flex items-center text-gray-300 hover:text-white hover:bg-gray-700 p-2 rounded-md transition-colors"><i class="fas fa-sign-out-alt w-5 text-center mr-3"></i> Logout</button>
+                </form>
+            </div>
+        </aside>
+        <div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-20 hidden lg:hidden"></div>
+
+        <!-- Main Chat Area -->
+        <main id="main-content" class="flex-1 flex flex-col transition-all duration-300 ease-in-out" style="background-color: var(--bg-secondary);">
+            <header class="p-4 border-b flex items-center justify-between shadow-sm" style="background-color: var(--header-bg); border-color: var(--header-border);">
+                <div class="flex items-center space-x-4">
+                    <button id="sidebarToggle" class="hover:text-gray-900" style="color: var(--text-secondary);"><i class="fas fa-bars text-xl"></i></button>
+                    <h1 id="chatTitle" class="text-xl font-semibold truncate" style="color: var(--text-primary);">เลือกแชทเพื่อเริ่มต้น</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="theme-toggle" type="button" class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <i class="fas fa-sun inline-block dark:hidden text-xl"></i>
+                    </button>
+                    <div class="relative">
+                        <select id="modelSelector" name="model" class="appearance-none w-full border py-2 px-4 pr-8 rounded-lg leading-tight focus:outline-none focus:bg-white focus:border-indigo-500" style="background-color: var(--input-bg); border-color: var(--input-border); color: var(--input-text);">
+                            {% for model_key, model_info in models.items() %}
+                            <option value="{{ model_key }}">{{ model_info.display_name }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2" style="color: var(--input-placeholder);"><i class="fas fa-chevron-down text-xs"></i></div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-4 md:p-6">
+                <div id="chatMessages" class="max-w-4xl mx-auto space-y-6"></div>
+            </div>
+
+            <div class="p-4 border-t" style="background-color: var(--header-bg); border-color: var(--header-border);">
+                <div class="max-w-4xl mx-auto">
+                    <!-- Suggestions Container is removed from here -->
+                     
+                    <div class="relative">
+                        <input type="text" id="messageInput" placeholder="Typing here..." class="w-full rounded-full py-3 pl-5 pr-16 focus:outline-none focus:ring-2 focus:ring-orange-500 shadow-sm" style="background-color: var(--input-bg); color: var(--input-text); border-color: var(--input-border);">
+                        <button id="sendButton" class="absolute right-2 top-1/2 -translate-y-1/2 bg-nt-orange hover:opacity-90 text-white w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 shadow hover:shadow-lg"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <div id="alert-container" class="hidden fixed top-5 right-5 z-50"></div>
+    </div>
+
+    <script>
+        let currentChatSessionId = null;
+
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+        const newChatButton = document.getElementById('newChatButton');
+        const chatSessionsList = document.getElementById('chatSessionsList');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatTitle = document.getElementById('chatTitle');
+        const messageInput = document.getElementById('messageInput');
+        const modelSelector = document.getElementById('modelSelector');
+        const sendButton = document.getElementById('sendButton');
+        const themeToggle = document.getElementById('theme-toggle');
+        // const suggestionsContainer = document.getElementById('suggestions-container'); // Removed
+
+        // --- Alert Logic ---
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alert-container');
+            
+            const alertColors = {
+                success: { bg: 'bg-green-500', icon: 'fa-check-circle' },
+                error: { bg: 'bg-red-500', icon: 'fa-exclamation-circle' },
+                warning: { bg: 'bg-yellow-500', icon: 'fa-exclamation-triangle' },
+                info: { bg: 'bg-blue-500', icon: 'fa-info-circle' }
+            };
+
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `flex items-center p-4 mb-4 text-white ${alertColors[type].bg} rounded-lg shadow-lg animate-fade-in-right`;
+            alertDiv.innerHTML = `<i class="fas ${alertColors[type].icon} mr-3"></i><span>${message}</span>`;
+            
+            alertContainer.appendChild(alertDiv);
+            alertContainer.classList.remove('hidden');
+
+            setTimeout(() => {
+                alertDiv.classList.add('animate-fade-out-right');
+                setTimeout(() => {
+                    alertDiv.remove();
+                    if (alertContainer.childElementCount === 0) {
+                        alertContainer.classList.add('hidden');
+                    }
+                }, 500);
+            }, 5000);
+        }
+
+        // --- Sidebar Logic ---
+        function handleSidebarToggle() {
+            if (window.innerWidth < 1024) {
+                sidebar.classList.toggle('-translate-x-full');
+                sidebarOverlay.classList.toggle('hidden');
+            } else {
+                sidebar.classList.toggle('sidebar-hidden-desktop');
+            }
+        }
+        function closeMobileSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            sidebarOverlay.classList.add('hidden');
+        }
+        sidebarToggle.addEventListener('click', handleSidebarToggle);
+        sidebarClose.addEventListener('click', closeMobileSidebar);
+        sidebarOverlay.addEventListener('click', closeMobileSidebar);
+
+        // --- Theme Toggle Logic ---
+        themeToggle.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            if (document.documentElement.classList.contains('dark')) {
+                localStorage.theme = 'dark';
+            } else {
+                localStorage.theme = 'light';
+            }
+        });
+
+        // --- Core Chat Functions ---
+        function clearChatMessages() { chatMessages.innerHTML = ''; }
+
+        function setActiveSession(sessionId) {
+            document.querySelectorAll('#chatSessionsList li').forEach(item => item.classList.remove('active-session'));
+            const activeItem = document.querySelector(`#chatSessionsList [data-session-id="${sessionId}"]`);
+            if (activeItem) {
+                activeItem.classList.add('active-session');
+                chatTitle.textContent = activeItem.querySelector('span').textContent;
+            }
+        }
+
+        async function loadChatMessages(sessionId) {
+            clearChatMessages();
+            currentChatSessionId = sessionId;
+            setActiveSession(sessionId);
+            if (window.innerWidth < 1024) closeMobileSidebar();
+            try {
+                const response = await fetch(`/chat/sessions/${sessionId}/messages`);
+                if (!response.ok) throw new Error('Failed to load messages');
+                const messages = await response.json();
+                messages.forEach(msg => addMessage(msg.content, msg.sender, false));
+                // Suggestions are no longer fetched when loading history
+            } catch (error) {
+                console.error('Error loading messages:', error);
+                addMessage('เกิดข้อผิดพลาดในการโหลดข้อความ', 'bot', false);
+            }
+        }
+
+        async function loadChatSessions() {
+            try {
+                const response = await fetch('/chat/sessions');
+                if (!response.ok) throw new Error('Failed to fetch sessions');
+                const sessions = await response.json();
+                chatSessionsList.innerHTML = '';
+                if (sessions.length > 0) {
+                    sessions.forEach(session => {
+                        const listItem = document.createElement('li');
+                        listItem.className = 'flex justify-between items-center text-gray-300 hover:bg-gray-700 p-2 rounded-md cursor-pointer group transition-colors';
+                        listItem.dataset.sessionId = session.id;
+                        listItem.onclick = () => loadChatMessages(session.id);
+                        listItem.innerHTML = `<span class="truncate">${session.title || `Chat ${session.id}`}</span><div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity"><button class="text-gray-400 hover:text-nt-orange"><i class="fas fa-pencil-alt fa-fw"></i></button><button class="text-gray-400 hover:text-red-500"><i class="fas fa-trash fa-fw"></i></button></div>`;
+                        listItem.querySelector('.fa-pencil-alt').parentElement.onclick = (e) => { e.stopPropagation(); renameChatSession(session.id, listItem.querySelector('span').textContent); };
+                        listItem.querySelector('.fa-trash').parentElement.onclick = (e) => { e.stopPropagation(); deleteChatSession(session.id); };
+                        chatSessionsList.appendChild(listItem);
+                    });
+                    if (currentChatSessionId === null || !sessions.some(s => s.id === currentChatSessionId)) {
+                        loadChatMessages(sessions[0].id);
+                    } else {
+                        setActiveSession(currentChatSessionId);
+                    }
+                } else {
+                    startNewChat();
+                }
+            } catch (error) {
+                console.error('Error loading chat sessions:', error);
+            }
+        }
+
+        async function startNewChat() {
+            try {
+                const response = await fetch('/chat/sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: "New Chat" }) });
+                if (!response.ok) throw new Error('Failed to create session');
+                const newSession = await response.json();
+                currentChatSessionId = null;
+                await loadChatSessions();
+                showAlert('New chat created!', 'success');
+            } catch (error) {
+                console.error('Error creating new chat session:', error);
+                showAlert('Failed to create new chat.', 'error');
+            }
+        }
+
+        newChatButton.addEventListener('click', startNewChat);
+
+        async function renameChatSession(sessionId, currentTitle) {
+            const newTitle = prompt('ป้อนชื่อใหม่สำหรับแชทนี้:', currentTitle);
+            if (!newTitle || newTitle.trim() === '') return;
+            try {
+                await fetch(`/chat/sessions/${sessionId}/rename`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ new_title: newTitle.trim() }) });
+                loadChatSessions();
+                showAlert('Chat renamed successfully!', 'success');
+            } catch (error) { 
+                console.error('Error renaming chat session:', error); 
+                showAlert('Failed to rename chat.', 'error');
+            }
+        }
+
+        async function deleteChatSession(sessionId) {
+            if (confirm('คุณแน่ใจหรือไม่ว่าต้องการลบแชทนี้?')) {
+                try {
+                    await fetch(`/chat/sessions/${sessionId}`, { method: 'DELETE' });
+                    if (currentChatSessionId === sessionId) {
+                        currentChatSessionId = null;
+                        clearChatMessages();
+                        chatTitle.textContent = 'เลือกแชทเพื่อเริ่มต้น';
+                    }
+                    loadChatSessions();
+                    showAlert('Chat deleted successfully!', 'success');
+                } catch (error) { 
+                    console.error('Error deleting chat session:', error); 
+                    showAlert('Failed to delete chat.', 'error');
+                }
+            }
+        }
+
+        function addMessage(content, sender, stream = false) {
+            const messageWrapper = document.createElement('div');
+            messageWrapper.className = 'message-fade-in flex items-start gap-3';
+            let returnElement;
+
+            if (sender === 'user') {
+                messageWrapper.classList.add('justify-end');
+                messageWrapper.innerHTML = `<div class="p-3 rounded-xl rounded-br-lg shadow-md max-w-xl prose prose-sm prose-invert" style="background-color: var(--chat-bg-user); color: var(--chat-text-user);">${marked.parse(content)}</div><div class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-bold flex-shrink-0">คุณ</div>`;
+                returnElement = messageWrapper;
+            } else { // sender is 'bot'
+               messageWrapper.innerHTML = `
+                   <div class="ai-avatar w-10 h-10 rounded-full flex items-center justify-center font-bold flex-shrink-0">AI</div>
+                   <div class="ai-message-content p-3 rounded-xl rounded-bl-lg shadow-md max-w-xl" style="background-color: var(--chat-bg-bot);">
+                       <div class="message-text-content prose prose-sm dark:prose-invert" style="color: var(--chat-text-bot);"></div>
+                       <div class="message-suggestions-container mt-3 border-t pt-3 flex flex-wrap gap-2" style="border-color: var(--border-color);"></div>
+                   </div>`;
+                
+                const textContentDiv = messageWrapper.querySelector('.message-text-content');
+                const suggestionsContainer = messageWrapper.querySelector('.message-suggestions-container');
+                suggestionsContainer.style.display = 'none'; // Hide until populated
+
+                if (stream) {
+                    textContentDiv.innerHTML = `<div class="flex space-x-1.5 py-1"><div class="w-2 h-2 bg-gray-500 rounded-full animate-bounce"></div><div class="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style="animation-delay: 0.1s"></div><div class="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style="animation-delay: 0.2s"></div></div>`;
+                } else {
+                    textContentDiv.innerHTML = marked.parse(content);
+                }
+                returnElement = messageWrapper; // Return the whole wrapper
+            }
+            chatMessages.appendChild(messageWrapper);
+            chatMessages.parentElement.scrollTop = chatMessages.parentElement.scrollHeight;
+            return returnElement;
+        }
+
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message || !currentChatSessionId) return;
+
+            addMessage(message, 'user');
+            messageInput.value = '';
+            messageInput.disabled = true;
+            sendButton.disabled = true;
+
+            const botMessageWrapper = addMessage('', 'bot', true);
+            const botMessageDiv = botMessageWrapper.querySelector('.message-text-content');
+
+            try {
+                const response = await fetch("/ask", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ question: message, session_id: currentChatSessionId, model: modelSelector.value })
+                });
+
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let fullResponse = '';
+                let isFirstChunk = true;
+
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    if (isFirstChunk) {
+                        botMessageDiv.innerHTML = '';
+                        isFirstChunk = false;
+                    }
+                    const chunkText = decoder.decode(value, { stream: true });
+                    fullResponse += chunkText;
+                    botMessageDiv.innerHTML = marked.parse(fullResponse);
+                    chatMessages.parentElement.scrollTop = chatMessages.parentElement.scrollHeight;
+                }
+                botMessageDiv.innerHTML = marked.parse(fullResponse);
+                chatMessages.parentElement.scrollTop = chatMessages.parentElement.scrollHeight;
+                
+                await fetchSuggestions(botMessageWrapper);
+
+            } catch (error) {
+                botMessageDiv.innerHTML = `<p class="text-red-500">ขออภัย, เกิดข้อผิดพลาด: ${error.message}</p>`;
+                console.error('Streaming Error:', error);
+                showAlert('An error occurred while sending the message.', 'error');
+            } finally {
+                messageInput.disabled = false;
+                sendButton.disabled = false;
+                messageInput.focus();
+            }
+        }
+
+        // --- Suggestion Logic ---
+        async function fetchSuggestions(messageWrapper) {
+            if (!currentChatSessionId) return;
+            try {
+                const response = await fetch("/get_suggestions", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ session_id: currentChatSessionId, model: modelSelector.value })
+                });
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const suggestions = await response.json();
+                renderSuggestions(suggestions, messageWrapper);
+            } catch (error) {
+                console.error('Error fetching suggestions:', error);
+            }
+        }
+
+        function renderSuggestions(suggestions, messageWrapper) {
+            const suggestionsContainer = messageWrapper.querySelector('.message-suggestions-container');
+            if (!suggestionsContainer) return;
+
+            suggestionsContainer.innerHTML = '';
+            if (suggestions && suggestions.length > 0) {
+                suggestionsContainer.style.display = 'flex';
+                suggestions.forEach(suggestion => {
+                    const button = document.createElement('button');
+                    button.className = 'text-sm border rounded-full px-3 py-1.5 transition-colors hover:bg-gray-200 dark:hover:bg-gray-700';
+                    button.style.borderColor = 'var(--border-color)';
+                    button.style.color = 'var(--text-secondary)';
+                    button.textContent = suggestion;
+                    button.addEventListener('click', () => {
+                        sendMessageFromSuggestion(suggestion);
+                    });
+                    suggestionsContainer.appendChild(button);
+                });
+                chatMessages.parentElement.scrollTop = chatMessages.parentElement.scrollHeight;
+            } else {
+                suggestionsContainer.style.display = 'none';
+            }
+        }
+
+        async function sendMessageFromSuggestion(suggestionText) {
+            messageInput.value = suggestionText;
+            await sendMessage();
+        }
+
+        sendButton.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadChatSessions();
+            messageInput.focus();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="th" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สมัครสมาชิก - NT Package Internet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+        }
+        
+        /* Modern gradient background */
+        .modern-bg {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 25%, #f1f5f9 50%, #fff7ed 75%, #fefce8 100%);
+            position: relative;
+        }
+        
+        .modern-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(251, 191, 36, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(34, 197, 94, 0.05) 0%, transparent 50%);
+        }
+        
+        /* Modern card with subtle shadow */
+        .modern-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 
+                0 20px 25px -5px rgba(0, 0, 0, 0.1),
+                0 10px 10px -5px rgba(0, 0, 0, 0.04),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+        }
+
+        /* NT Brand colors */
+        .nt-blue { color: #003b7a; }
+        .bg-nt-blue { background-color: #003b7a; }
+        .nt-yellow { color: #ffc800; }
+        .bg-nt-yellow { background-color: #ffc800; }
+        
+        /* Modern input styling */
+        .modern-input {
+            background: rgba(248, 250, 252, 0.8);
+            border: 2px solid rgba(226, 232, 240, 0.8);
+            transition: all 0.3s ease;
+        }
+        
+        .modern-input:focus {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: #003b7a;
+            box-shadow: 0 0 0 3px rgba(0, 59, 122, 0.1);
+            transform: translateY(-1px);
+        }
+        
+        .modern-input:hover {
+            border-color: rgba(0, 59, 122, 0.3);
+        }
+
+        /* Input validation states */
+        .modern-input.valid {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .modern-input.invalid {
+            border-color: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+        }
+
+        /* Modern button with micro-interactions */
+        .modern-btn {
+            background: linear-gradient(135deg, #ffc800 0%, #ffb700 100%);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .modern-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .modern-btn:hover::before {
+            left: 100%;
+        }
+        
+        .modern-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(255, 200, 0, 0.4);
+        }
+
+        .modern-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .modern-btn:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Floating animation for logo */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Modern alert styling */
+        .modern-alert {
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        .modern-alert.success {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.9) 0%, rgba(5, 150, 105, 0.9) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .modern-alert.error {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.9) 0%, rgba(220, 38, 38, 0.9) 100%);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .modern-alert.warning {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.9) 0%, rgba(217, 119, 6, 0.9) 100%);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        /* Password strength indicator */
+        .password-strength {
+            height: 4px;
+            border-radius: 2px;
+            margin-top: 8px;
+            background: #e5e7eb;
+            overflow: hidden;
+        }
+
+        .strength-bar {
+            height: 100%;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+            width: 0%;
+        }
+
+        .strength-weak { width: 33%; background: #ef4444; }
+        .strength-medium { width: 66%; background: #f59e0b; }
+        .strength-strong { width: 100%; background: #10b981; }
+
+        /* Subtle animations */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes slideOutRight {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(100%); }
+        }
+
+        /* Brand accent line */
+        .brand-accent {
+            background: linear-gradient(90deg, #003b7a 0%, #ffc800 50%, #003b7a 100%);
+            height: 3px;
+            width: 60px;
+        }
+
+        /* Loading spinner */
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="modern-bg min-h-screen">
+    <div class="relative z-10 flex items-center justify-center min-h-screen p-4">
+        <!-- Back to home button -->
+        <a href="/" class="absolute top-6 left-6 flex items-center gap-2 text-slate-600 hover:text-nt-blue transition-all duration-300 group" aria-label="กลับสู่หน้าหลัก">
+            <i class="fas fa-arrow-left text-lg group-hover:-translate-x-1 transition-transform duration-300"></i>
+            <span class="hidden sm:block font-medium">กลับสู่หน้าหลัก</span>
+        </a>
+
+        <!-- Alert container -->
+        <div id="alert-container" class="fixed top-6 right-6 z-50 space-y-3"></div>
+
+        <div class="w-full max-w-md">
+            <!-- Main Register Card -->
+            <div class="modern-card rounded-3xl p-8 fade-in">
+                <!-- Header Section -->
+                <div class="text-center mb-8">
+                    <div class="mb-6">
+                        <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-nt-blue to-blue-600 rounded-2xl mb-4 float-animation">
+                            <i class="fas fa-user-plus text-2xl text-white"></i>
+                        </div>
+                    </div>
+                    <h1 class="text-3xl font-bold nt-blue mb-2">สร้างบัญชีใหม่</h1>
+                    <div class="brand-accent mx-auto mb-3"></div>
+                    <p class="text-slate-600 text-lg">เข้าร่วมกับเราและเริ่มต้นการเดินทางของคุณ</p>
+                </div>
+
+                <!-- Register Form -->
+                <form id="registerForm" action="/register" method="post" class="space-y-6">
+                    <!-- Username Field -->
+                    <div class="space-y-2">
+                        <label for="username" class="block text-sm font-semibold text-slate-700 mb-2">
+                            ชื่อผู้ใช้
+                        </label>
+                        <div class="relative">
+                            <i class="fas fa-user absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" 
+                                   id="username" 
+                                   name="username" 
+                                   required
+                                   minlength="3"
+                                   maxlength="20"
+                                   class="modern-input w-full pl-12 pr-10 py-4 rounded-xl text-slate-700 placeholder-slate-400 font-medium focus:outline-none"
+                                   placeholder="กรุณากรอกชื่อผู้ใช้">
+                            <div class="absolute right-4 top-1/2 transform -translate-y-1/2">
+                                <i class="fas fa-check text-green-500 hidden" id="username-valid"></i>
+                                <i class="fas fa-times text-red-500 hidden" id="username-invalid"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-500">ชื่อผู้ใช้ต้องมี 3-20 ตัวอักษร</p>
+                    </div>
+
+                    <!-- Email Field -->
+                    <div class="space-y-2">
+                        <label for="email" class="block text-sm font-semibold text-slate-700 mb-2">
+                            อีเมล
+                        </label>
+                        <div class="relative">
+                            <i class="fas fa-envelope absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            <input type="email" 
+                                   id="email" 
+                                   name="email" 
+                                   required
+                                   class="modern-input w-full pl-12 pr-10 py-4 rounded-xl text-slate-700 placeholder-slate-400 font-medium focus:outline-none"
+                                   placeholder="example@email.com">
+                            <div class="absolute right-4 top-1/2 transform -translate-y-1/2">
+                                <i class="fas fa-check text-green-500 hidden" id="email-valid"></i>
+                                <i class="fas fa-times text-red-500 hidden" id="email-invalid"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="space-y-2">
+                        <label for="password" class="block text-sm font-semibold text-slate-700 mb-2">
+                            รหัสผ่าน
+                        </label>
+                        <div class="relative">
+                            <i class="fas fa-lock absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            <input type="password" 
+                                   id="password" 
+                                   name="password" 
+                                   required
+                                   minlength="8"
+                                   class="modern-input w-full pl-12 pr-12 py-4 rounded-xl text-slate-700 placeholder-slate-400 font-medium focus:outline-none"
+                                   placeholder="กรุณากรอกรหัสผ่าน">
+                            <button type="button" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-600" id="togglePassword">
+                                <i class="fas fa-eye" id="passwordIcon"></i>
+                            </button>
+                        </div>
+                        <!-- Password Strength Indicator -->
+                        <div class="password-strength">
+                            <div class="strength-bar" id="strengthBar"></div>
+                        </div>
+                        <p class="text-xs text-slate-500" id="passwordStrengthText">รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร</p>
+                    </div>
+
+                    <!-- Confirm Password Field -->
+                    <div class="space-y-2">
+                        <label for="confirmPassword" class="block text-sm font-semibold text-slate-700 mb-2">
+                            ยืนยันรหัสผ่าน
+                        </label>
+                        <div class="relative">
+                            <i class="fas fa-lock absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            <input type="password" 
+                                   id="confirmPassword" 
+                                   name="confirmPassword" 
+                                   required
+                                   class="modern-input w-full pl-12 pr-10 py-4 rounded-xl text-slate-700 placeholder-slate-400 font-medium focus:outline-none"
+                                   placeholder="กรุณายืนยันรหัสผ่าน">
+                            <div class="absolute right-4 top-1/2 transform -translate-y-1/2">
+                                <i class="fas fa-check text-green-500 hidden" id="confirm-valid"></i>
+                                <i class="fas fa-times text-red-500 hidden" id="confirm-invalid"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Terms and Conditions -->
+                    <div class="flex items-start space-x-3">
+                        <input type="checkbox" id="terms" name="terms" required 
+                               class="mt-1 w-4 h-4 text-nt-blue bg-gray-100 border-gray-300 rounded focus:ring-nt-blue focus:ring-2">
+                        <label for="terms" class="text-sm text-slate-600">
+                            ฉันยอมรับ <a href="#" class="text-nt-blue hover:underline font-medium">ข้อกำหนดการใช้งาน</a> 
+                            และ <a href="#" class="text-nt-blue hover:underline font-medium">นโยบายความเป็นส่วนตัว</a>
+                        </label>
+                    </div>
+
+                    <!-- Register Button -->
+                    <button type="submit" id="submitBtn" class="modern-btn w-full py-4 rounded-xl font-bold text-nt-blue text-lg shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed">
+                        <span class="relative z-10 flex items-center justify-center">
+                            <span id="submitText">สมัครสมาชิก</span>
+                            <div class="loading-spinner ml-2 hidden" id="loadingSpinner"></div>
+                        </span>
+                    </button>
+                </form>
+
+                <!-- Login Link -->
+                <div class="mt-8 pt-6 border-t border-slate-200">
+                    <p class="text-center text-slate-600">
+                        มีบัญชีอยู่แล้ว? 
+                        <a href="/login" class="font-semibold text-nt-blue hover:text-blue-600 hover:underline transition-colors ml-1">
+                            เข้าสู่ระบบที่นี่
+                        </a>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Footer Info -->
+            <div class="text-center mt-6">
+                <p class="text-sm text-slate-500">
+                    © 2024 NT Package Internet. สงวนลิขสิทธิ์
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Form validation and interactions
+        const form = document.getElementById('registerForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const submitText = document.getElementById('submitText');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+
+        // Input elements
+        const usernameInput = document.getElementById('username');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+        const termsCheckbox = document.getElementById('terms');
+
+        // Validation icons
+        const usernameValid = document.getElementById('username-valid');
+        const usernameInvalid = document.getElementById('username-invalid');
+        const emailValid = document.getElementById('email-valid');
+        const emailInvalid = document.getElementById('email-invalid');
+        const confirmValid = document.getElementById('confirm-valid');
+        const confirmInvalid = document.getElementById('confirm-invalid');
+
+        // Password strength elements
+        const strengthBar = document.getElementById('strengthBar');
+        const strengthText = document.getElementById('passwordStrengthText');
+
+        // Password toggle
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordIcon = document.getElementById('passwordIcon');
+
+        // Password visibility toggle
+        togglePassword.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            passwordIcon.classList.toggle('fa-eye');
+            passwordIcon.classList.toggle('fa-eye-slash');
+        });
+
+        // Username validation
+        usernameInput.addEventListener('input', function() {
+            const username = this.value;
+            const isValid = username.length >= 3 && username.length <= 20 && /^[a-zA-Z0-9_]+$/.test(username);
+            
+            if (username.length > 0) {
+                if (isValid) {
+                    this.classList.add('valid');
+                    this.classList.remove('invalid');
+                    usernameValid.classList.remove('hidden');
+                    usernameInvalid.classList.add('hidden');
+                } else {
+                    this.classList.add('invalid');
+                    this.classList.remove('valid');
+                    usernameValid.classList.add('hidden');
+                    usernameInvalid.classList.remove('hidden');
+                }
+            } else {
+                this.classList.remove('valid', 'invalid');
+                usernameValid.classList.add('hidden');
+                usernameInvalid.classList.add('hidden');
+            }
+        });
+
+        // Email validation
+        emailInput.addEventListener('input', function() {
+            const email = this.value;
+            const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+            
+            if (email.length > 0) {
+                if (isValid) {
+                    this.classList.add('valid');
+                    this.classList.remove('invalid');
+                    emailValid.classList.remove('hidden');
+                    emailInvalid.classList.add('hidden');
+                } else {
+                    this.classList.add('invalid');
+                    this.classList.remove('valid');
+                    emailValid.classList.add('hidden');
+                    emailInvalid.classList.remove('hidden');
+                }
+            } else {
+                this.classList.remove('valid', 'invalid');
+                emailValid.classList.add('hidden');
+                emailInvalid.classList.add('hidden');
+            }
+        });
+
+        // Password strength checker
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            const strength = checkPasswordStrength(password);
+            
+            strengthBar.className = 'strength-bar';
+            
+            if (password.length === 0) {
+                strengthText.textContent = 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร';
+                strengthText.className = 'text-xs text-slate-500';
+            } else if (strength.score < 2) {
+                strengthBar.classList.add('strength-weak');
+                strengthText.textContent = 'รหัสผ่านไม่ปลอดภัย';
+                strengthText.className = 'text-xs text-red-500';
+            } else if (strength.score < 4) {
+                strengthBar.classList.add('strength-medium');
+                strengthText.textContent = 'รหัสผ่านปลอดภัยปานกลาง';
+                strengthText.className = 'text-xs text-yellow-500';
+            } else {
+                strengthBar.classList.add('strength-strong');
+                strengthText.textContent = 'รหัสผ่านปลอดภัยดี';
+                strengthText.className = 'text-xs text-green-500';
+            }
+        });
+
+        // Confirm password validation
+        confirmPasswordInput.addEventListener('input', function() {
+            const password = passwordInput.value;
+            const confirmPassword = this.value;
+            
+            if (confirmPassword.length > 0) {
+                if (password === confirmPassword) {
+                    this.classList.add('valid');
+                    this.classList.remove('invalid');
+                    confirmValid.classList.remove('hidden');
+                    confirmInvalid.classList.add('hidden');
+                } else {
+                    this.classList.add('invalid');
+                    this.classList.remove('valid');
+                    confirmValid.classList.add('hidden');
+                    confirmInvalid.classList.remove('hidden');
+                }
+            } else {
+                this.classList.remove('valid', 'invalid');
+                confirmValid.classList.add('hidden');
+                confirmInvalid.classList.add('hidden');
+            }
+        });
+
+        // Password strength checker function
+        function checkPasswordStrength(password) {
+            let score = 0;
+            
+            if (password.length >= 8) score++;
+            if (password.length >= 12) score++;
+            if (/[a-z]/.test(password)) score++;
+            if (/[A-Z]/.test(password)) score++;
+            if (/[0-9]/.test(password)) score++;
+            if (/[^A-Za-z0-9]/.test(password)) score++;
+            
+            return { score };
+        }
+
+        // Form submission
+        form.addEventListener('submit', function(e) {
+            // Show loading state when form is submitted
+            submitBtn.disabled = true;
+            submitText.textContent = 'กำลังสมัครสมาชิก...';
+            loadingSpinner.classList.remove('hidden');
+
+            // The form will now submit normally because we are not calling e.preventDefault()
+        });
+
+        // Alert system
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alert-container');
+            
+            const alertColors = {
+                success: 'success',
+                error: 'error',
+                warning: 'warning',
+                info: 'info'
+            };
+
+            const alertIcons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                warning: 'fa-exclamation-triangle',
+                info: 'fa-info-circle'
+            };
+
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `modern-alert ${alertColors[type]} flex items-center p-4 text-white shadow-lg max-w-sm`;
+            alertDiv.innerHTML = `
+                <i class="fas ${alertIcons[type]} mr-3 text-lg"></i>
+                <span class="font-medium">${message}</span>
+            `;
+            
+            alertContainer.appendChild(alertDiv);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                alertDiv.style.animation = 'slideOutRight 0.3s ease-in forwards';
+                setTimeout(() => {
+                    alertDiv.remove();
+                }, 300);
+            }, 5000);
+        }
+
+        // Add focus animations
+        const inputs = document.querySelectorAll('input[type="text"], input[type="email"], input[type="password"]');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'scale(1.02)';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>

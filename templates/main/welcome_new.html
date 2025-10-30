@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="th" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NT - บริการโทรคมนาคมและอินเทอร์เน็ต</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+        }
+        
+        /* NT Corporate Colors */
+        .nt-orange { background-color: #ffc800; }
+        .nt-blue { background-color: #003b7a; }
+        .nt-light-blue { background-color: #4a90e2; }
+        .nt-gray { background-color: #f5f5f5; }
+        
+        .text-nt-orange { color: #ffc800; }
+        .text-nt-blue { color: #003b7a; }
+        .text-nt-light-blue { color: #4a90e2; }
+        
+        .border-nt-orange { border-color: #ffc800; }
+        .border-nt-blue { border-color: #003b7a; }
+        
+        .gradient-nt {
+            background: linear-gradient(135deg, #003b7a 0%, #4a90e2 50%, #ffc800 100%);
+        }
+        
+        .hero-pattern {
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(255, 107, 53, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(74, 144, 226, 0.1) 0%, transparent 50%);
+        }
+        
+        .promotion-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid #ffc800;
+        }
+        
+        .promotion-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 59, 122, 0.15);
+            border-left-color: #003b7a;
+        }
+        
+        .service-icon {
+            background: linear-gradient(45deg, #ffc800, #4a90e2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Chat Widget Styles */
+        .chat-toggle-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1001;
+            background: linear-gradient(135deg, #ffc800, #003b7a);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
+            transition: all 0.3s ease;
+        }
+        
+        .chat-toggle-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.6);
+        }
+        
+        .chat-toggle-button.hidden-button {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .chat-window {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            z-index: 1000;
+            width: 380px;
+            height: 520px;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 59, 122, 0.15);
+            border: 2px solid #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: translateY(calc(100% + 20px));
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease-out;
+        }
+        
+        .chat-window.open {
+            transform: translateY(0);
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #003b7a, #4a90e2);
+            color: white;
+            padding: 1.25rem;
+            border-top-left-radius: 14px;
+            border-top-right-radius: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chat-messages {
+            flex-grow: 1;
+            padding: 1.25rem;
+            overflow-y: auto;
+            background-color: #fafafa;
+        }
+        
+        .chat-input-area {
+            padding: 1.25rem;
+            background-color: white;
+            border-bottom-left-radius: 14px;
+            border-bottom-right-radius: 14px;
+            display: flex;
+            align-items: center;
+            border-top: 1px solid #e5e5e5;
+        }
+        
+        .chat-message-user {
+            background: linear-gradient(135deg, #ffc800, #ff8c61);
+            color: white;
+            padding: 0.875rem 1rem;
+            border-radius: 18px 18px 4px 18px;
+            margin-left: auto;
+            max-width: 80%;
+            box-shadow: 0 2px 8px rgba(255, 107, 53, 0.2);
+        }
+        
+        .chat-message-bot {
+            background-color: white;
+            color: #333;
+            padding: 0.875rem 1rem;
+            border-radius: 18px 18px 18px 4px;
+            margin-right: auto;
+            max-width: 80%;
+            border: 1px solid #e5e5e5;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .chat-message-wrapper {
+            display: flex;
+            margin-bottom: 1rem;
+        }
+        
+        .chat-message-wrapper.user {
+            justify-content: flex-end;
+        }
+        
+        .chat-message-wrapper.bot {
+            justify-content: flex-start;
+        }
+        
+        /* Custom scrollbar */
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <div class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b border-gray-200">
+            <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="text-3xl font-bold text-nt-blue">NT</div>
+                    <div class="h-8 w-px bg-gray-300"></div>
+                    <div class="text-sm text-gray-600">โทรคมนาคมแห่งชาติ</div>
+                </div>
+                <nav class="hidden md:flex items-center space-x-6">
+                    <a href="#services" class="text-gray-700 hover:text-nt-orange transition-colors">บริการ</a>
+                    <a href="#promotions" class="text-gray-700 hover:text-nt-orange transition-colors">โปรโมชั่น</a>
+                    <a href="#business" class="text-gray-700 hover:text-nt-orange transition-colors">ธุรกิจ</a>
+                    <a href="#support" class="text-gray-700 hover:text-nt-orange transition-colors">ศูนย์ช่วยเหลือ</a>
+                </nav>
+                <div class="flex items-center space-x-3">
+                    {% if not user %}
+                    <a href="/login"><button class="px-4 py-2 text-nt-blue border border-nt-blue rounded-lg hover:bg-nt-blue hover:text-white transition-all">เข้าสู่ระบบ</button></a>
+                    <a href="/register"><button class="px-4 py-2 text-white nt-orange rounded-lg hover:opacity-90 transition-all">สมัครสมาชิก</button></a>
+                    {% else %}
+                    <a href="/chat"><button class="px-4 py-2 text-white nt-orange rounded-lg hover:opacity-90 transition-all">ไปที่แชท</button></a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <main class="flex-grow">
+            <section class="hero-pattern bg-gradient-to-br from-blue-50 to-orange-50 py-20">
+                <div class="container mx-auto px-4 text-center">
+                    <h1 class="text-5xl md:text-6xl font-bold text-nt-blue leading-tight mb-6">
+                        เชื่อมต่อ<span class="text-nt-orange">ดิจิทัล</span><br>
+                        เพื่อคนไทยทุกคน
+                    </h1>
+                    <p class="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
+                        บริการโทรคมนาคมและอินเทอร์เน็ตคุณภาพสูง ด้วยเทคโนโลยีทันสมัย<br>
+                        รองรับการใช้งานในยุคดิจิทัลเต็มรูปแบบ
+                    </p>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                        <a href="/chat" class="px-8 py-4 text-lg font-semibold text-white nt-orange rounded-full hover:opacity-90 transition-all transform hover:scale-105">
+                            <i class="fas fa-wifi mr-2"></i>
+                            ให้ผู้ช่วยเเนะนำโปรโมชั่นที่คุณต้องการเเบบเต็มรุปเเบบคลิกเลย
+                        </a>
+                        <button class="px-8 py-4 text-lg font-semibold text-nt-blue border-2 border-nt-blue rounded-full hover:bg-nt-blue hover:text-white transition-all">
+                            <i class="fas fa-phone mr-2"></i>
+                            โทร 1322
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Services Section -->
+            <section id="services" class="py-16 bg-white">
+                <div class="container mx-auto px-4">
+                    <div class="text-center mb-12">
+                        <h2 class="text-4xl font-bold text-nt-blue mb-4">บริการของเรา</h2>
+                        <p class="text-gray-600 text-lg">บริการโทรคมนาคมครบวงจร เพื่ออนาคตดิจิทัลที่ดีกว่า</p>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <!-- Service 1 -->
+                        <div class="text-center p-8 rounded-2xl bg-gray-50 hover:bg-white hover:shadow-lg transition-all">
+                            <div class="service-icon text-5xl mb-4">
+                                <i class="fas fa-globe"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-nt-blue mb-3">NT Fiber Plus</h3>
+                            <p class="text-gray-600 mb-4">อินเทอร์เน็ตไฟเบอร์ความเร็วสูง เสถียร เชื่อมต่อได้ทุกที่ทุกเวลา</p>
+                            <button class="text-nt-orange font-semibold hover:text-nt-blue transition-colors">
+                                ดูรายละเอียด <i class="fas fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Service 2 -->
+                        <div class="text-center p-8 rounded-2xl bg-gray-50 hover:bg-white hover:shadow-lg transition-all">
+                            <div class="service-icon text-5xl mb-4">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-nt-blue mb-3">NT Mobile</h3>
+                            <p class="text-gray-600 mb-4">แพ็กเกจมือถือ 5G ราคาประหยัด เน็ตไม่อั้น โทรคุ้ม</p>
+                            <button class="text-nt-orange font-semibold hover:text-nt-blue transition-colors">
+                                ดูรายละเอียด <i class="fas fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Service 3 -->
+                        <div class="text-center p-8 rounded-2xl bg-gray-50 hover:bg-white hover:shadow-lg transition-all">
+                            <div class="service-icon text-5xl mb-4">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-nt-blue mb-3">NT SME Plus</h3>
+                            <p class="text-gray-600 mb-4">โซลูชันสำหรับธุรกิจ เชื่อมต่อแบบมืออาชีพ รองรับทุกขนาดธุรกิจ</p>
+                            <button class="text-nt-orange font-semibold hover:text-nt-blue transition-colors">
+                                ดูรายละเอียด <i class="fas fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Promotions Section -->
+            <section id="promotions" class="py-16 nt-gray">
+                <div class="container mx-auto px-4">
+                    <div class="text-center mb-12">
+                        <h2 class="text-4xl font-bold text-nt-blue mb-4">โปรโมชั่นพิเศษ</h2>
+                        <p class="text-gray-600 text-lg">ข้อเสนอพิเศษเพื่อคุณ - Special Promotion for you</p>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Promotion 1 -->
+                        <div class="promotion-card bg-white p-6 rounded-xl">
+                            <div class="flex items-start justify-between mb-4">
+                                <span class="px-3 py-1 bg-orange-100 text-nt-orange text-sm font-semibold rounded-full">อินเทอร์เน็ต/ไฟเบอร์</span>
+                                <span class="text-sm text-gray-500">วันนี้ – 31 ธ.ค. 68</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-nt-blue mb-3">NT Fiber Plus</h3>
+                            <p class="text-gray-600 mb-4">เน็ตบ้านเร็วแรง เสถียร ราคาประหยัด พร้อมโปรโมชั่นพิเศษ</p>
+                            <button class="w-full py-2 text-nt-orange border border-nt-orange rounded-lg hover:bg-nt-orange hover:text-white transition-all">
+                                ดูรายละเอียด
+                            </button>
+                        </div>
+                        
+                        <!-- Promotion 2 -->
+                        <div class="promotion-card bg-white p-6 rounded-xl">
+                            <div class="flex items-start justify-between mb-4">
+                                <span class="px-3 py-1 bg-blue-100 text-nt-blue text-sm font-semibold rounded-full">เติมเงิน</span>
+                                <span class="text-sm text-gray-500">วันนี้ – 31 ก.ค.68</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-nt-blue mb-3">Big Mouth Topping</h3>
+                            <p class="text-gray-600 mb-4">แพ็กเสริมเน็ตเติมเงิน คุยเพลิน เม้าส์นาน คุ้มสุดๆ</p>
+                            <button class="w-full py-2 text-nt-orange border border-nt-orange rounded-lg hover:bg-nt-orange hover:text-white transition-all">
+                                สมัครเลย
+                            </button>
+                        </div>
+                        
+                        <!-- Promotion 3 -->
+                        <div class="promotion-card bg-white p-6 rounded-xl">
+                            <div class="flex items-start justify-between mb-4">
+                                <span class="px-3 py-1 bg-green-100 text-green-700 text-sm font-semibold rounded-full">NT Mobile</span>
+                                <span class="text-sm text-gray-500">วันนี้ - 31 ก.ค.68</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-nt-blue mb-3">Big Match Net Plus</h3>
+                            <p class="text-gray-600 mb-4">แพ็กเสริมเติมเน็ต สำหรับดูบอลโลก เน็ตไม่หมด</p>
+                            <button class="w-full py-2 text-nt-orange border border-nt-orange rounded-lg hover:bg-nt-orange hover:text-white transition-all">
+                                ดูรายละเอียด
+                            </button>
+                        </div>
+                        
+                        <!-- Promotion 4 -->
+                        <div class="promotion-card bg-white p-6 rounded-xl">
+                            <div class="flex items-start justify-between mb-4">
+                                <span class="px-3 py-1 bg-purple-100 text-purple-700 text-sm font-semibold rounded-full">ธุรกิจ</span>
+                                <span class="text-sm text-gray-500">วันนี้ - 15 ก.ย.68</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-nt-blue mb-3">New NT SME Plus Series</h3>
+                            <p class="text-gray-600 mb-4">โซลูชันสำหรับธุรกิจขนาดกลางและขนาดเล็ก</p>
+                            <button class="w-full py-2 text-nt-orange border border-nt-orange rounded-lg hover:bg-nt-orange hover:text-white transition-all">
+                                ดูรายละเอียด
+                            </button>
+                        </div>
+                        
+                        <!-- Promotion 5 -->
+                        <div class="promotion-card bg-white p-6 rounded-xl">
+                            <div class="flex items-start justify-between mb-4">
+                                <span class="px-3 py-1 bg-orange-100 text-nt-orange text-sm font-semibold rounded-full">อินเทอร์เน็ต/ไฟเบอร์</span>
+                                <span class="text-sm text-gray-500">วันนี้ – 30 พ.ย. 68</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-nt-blue mb-3">NT Mesh Gigabit Fiber V.2</h3>
+                            <p class="text-gray-600 mb-4">เน็ตแรงบ้านฉัน ชัดทั่วทั้งบ้าน ด้วยเทคโนโลยี Mesh</p>
+                            <button class="w-full py-2 text-nt-orange border border-nt-orange rounded-lg hover:bg-nt-orange hover:text-white transition-all">
+                                ดูรายละเอียด
+                            </button>
+                        </div>
+                        
+                        <!-- Promotion 6 -->
+                        <div class="promotion-card bg-white p-6 rounded-xl">
+                            <div class="flex items-start justify-between mb-4">
+                                <span class="px-3 py-1 bg-indigo-100 text-indigo-700 text-sm font-semibold rounded-full">Sim Card</span>
+                                <span class="text-sm text-gray-500">มาใหม่</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-nt-blue mb-3">my 5G ซิมออนไลน์</h3>
+                            <p class="text-gray-600 mb-4">ซื้อซิมออนไลน์ เน็ตเลือกได้ 200 บ. ที่ Lazada</p>
+                            <button class="w-full py-2 text-nt-orange border border-nt-orange rounded-lg hover:bg-nt-orange hover:text-white transition-all">
+                                ซื้อเลย
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-12">
+                        <button class="px-8 py-3 text-nt-blue border-2 border-nt-blue rounded-full hover:bg-nt-blue hover:text-white transition-all">
+                            ดูโปรโมชั่นทั้งหมด <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Support Section -->
+            <section class="py-16 gradient-nt">
+                <div class="container mx-auto px-4 text-center">
+                    <h2 class="text-4xl font-bold text-white mb-6">ต้องการความช่วยเหลือ?</h2>
+                    <p class="text-white/90 text-lg mb-8">ทีมงานผู้เชี่ยวชาญพร้อมให้บริการคุณตลอด 24 ชั่วโมง</p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                        <button class="px-8 py-4 bg-white text-nt-blue font-semibold rounded-full hover:bg-gray-100 transition-all">
+                            <i class="fas fa-phone mr-2"></i>
+                            โทร 1322
+                        </button>
+                        <button class="px-8 py-4 bg-white/20 text-white border-2 border-white font-semibold rounded-full hover:bg-white hover:text-nt-blue transition-all">
+                            <i class="fas fa-comment mr-2"></i>
+                            แชทสด
+                        </button>
+                        <button class="px-8 py-4 bg-white/20 text-white border-2 border-white font-semibold rounded-full hover:bg-white hover:text-nt-blue transition-all">
+                            <i class="fas fa-store mr-2"></i>
+                            หาสาขา
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-white border-t border-gray-200 py-12">
+            <div class="container mx-auto px-4">
+                <div class="grid md:grid-cols-4 gap-8">
+                    <div>
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="text-2xl font-bold text-nt-blue">NT</div>
+                            <div class="text-sm text-gray-600">โทรคมนาคมแห่งชาติ</div>
+                        </div>
+                        <p class="text-gray-600 text-sm">
+                            บริษัท โทรคมนาคมแห่งชาติ จำกัด (มหาชน)<br>
+                            99 ถนนแจ้งวัฒนะ แขวงทุ่งสองห้อง<br>
+                            เขตหลักสี่ กรุงเทพ 10210
+                        </p>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-nt-blue mb-4">บริการ</h4>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li><a href="#" class="hover:text-nt-orange transition-colors">NT Fiber Plus</a></li>
+                            <li><a href="#" class="hover:text-nt-orange transition-colors">NT Mobile</a></li>
+                            <li><a href="#" class="hover:text-nt-orange transition-colors">NT SME Plus</a></li>
+                            <li><a href="#" class="hover:text-nt-orange transition-colors">NT Cloud</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-nt-blue mb-4">สนับสนุน</h4>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li><a href="#" class="hover:text-nt-orange transition-colors">ศูนย์ช่วยเหลือ</a></li>
+                            <li><a href="#" class="hover:text-nt-orange transition-colors">คู่มือการใช้งาน</a></li>
+                            <li><a href="#" class="hover:text-nt-orange transition-colors">ติดต่อเรา</a></li>
+                            <li><a href="#" class="hover:text-nt-orange transition-colors">หาสาขา</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-nt-blue mb-4">ติดตาม</h4>
+                        <div class="flex space-x-4">
+                            <a href="#" class="text-gray-400 hover:text-nt-orange transition-colors">
+                                <i class="fab fa-facebook-f text-xl"></i>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-nt-orange transition-colors">
+                                <i class="fab fa-line text-xl"></i>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-nt-orange transition-colors">
+                                <i class="fab fa-youtube text-xl"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-t border-gray-200 mt-8 pt-8 text-center text-sm text-gray-600">
+                    <p>&copy; 2024 บริษัท โทรคมนาคมแห่งชาติ จำกัด (มหาชน) สงวนลิขสิทธิ์</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Chat Widget -->
+    <button id="chat-toggle-button" class="chat-toggle-button">
+        <i class="fas fa-comment-dots"></i>
+    </button>
+    <div id="chat-window" class="chat-window">
+        <div class="chat-header">
+            <div class="flex items-center space-x-3">
+                <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                <h3 class="text-lg font-semibold">แนะนำแพ็กเกจอินเทอร์เน็ต</h3>
+            </div>
+            <button id="chat-close-button" class="text-white/80 hover:text-white text-xl">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="chat-messages" class="chat-messages">
+            <!-- Initial greeting message -->
+            <div class="chat-message-wrapper bot">
+                <div class="chat-message-bot">
+                    <div class="flex items-center space-x-2 mb-2">
+                        <div class="w-8 h-8 bg-gradient-to-br from-orange-400 to-blue-500 rounded-full flex items-center justify-center text-white text-sm font-bold">
+                            NT
+                        </div>
+                        <span class="text-sm font-medium text-nt-blue">NT Assistant</span>
+                    </div>
+                    <p>สวัสดีครับ! 👋</p>
+                    <p class="mt-2">ผมพร้อมช่วยแนะนำแพ็กเกจอินเทอร์เน็ตและโปรโมชั่นที่เหมาะกับคุณ</p>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <button class="px-3 py-1 bg-orange-100 text-nt-orange text-sm rounded-full hover:bg-orange-200 transition-colors" onclick="quickQuestion('แพ็กเกจอินเทอร์เน็ตบ้าน')">
+                            📶 แพ็กเกจบ้าน
+                        </button>
+                        <button class="px-3 py-1 bg-blue-100 text-nt-blue text-sm rounded-full hover:bg-blue-200 transition-colors" onclick="quickQuestion('แพ็กเกจมือถือ 5G')">
+                            📱 มือถือ 5G
+                        </button>
+                        <button class="px-3 py-1 bg-green-100 text-green-700 text-sm rounded-full hover:bg-green-200 transition-colors" onclick="quickQuestion('โปรโมชั่นพิเศษ')">
+                            🎉 โปรโมชั่น
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="guest-message-input" placeholder="พิมพ์ข้อความของคุณ..." class="flex-grow px-4 py-3 bg-gray-50 border border-gray-200 rounded-full text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+            <button id="guest-send-button" class="ml-3 p-3 bg-gradient-to-r from-orange-500 to-blue-500 hover:from-orange-600 hover:to-blue-600 text-white rounded-full transition-all transform hover:scale-105">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const chatToggleButton = document.getElementById('chat-toggle-button');
+        const chatWindow = document.getElementById('chat-window');
+        const chatCloseButton = document.getElementById('chat-close-button');
+        const guestMessageInput = document.getElementById('guest-message-input');
+        const guestSendButton = document.getElementById('guest-send-button');
+        const guestChatMessages = document.getElementById('chat-messages');
+
+        // Quick question function
+        function quickQuestion(question) {
+            guestMessageInput.value = question;
+            sendGuestMessage();
+        }
+
+        chatToggleButton.addEventListener('click', () => {
+            chatWindow.classList.toggle('open');
+            chatToggleButton.classList.toggle('hidden-button');
+            if (chatWindow.classList.contains('open')) {
+                guestMessageInput.focus();
+            }
+        });
+
+        chatCloseButton.addEventListener('click', () => {
+            chatWindow.classList.remove('open');
+            chatToggleButton.classList.remove('hidden-button');
+        });
+
+        function addGuestMessage(content, sender) {
+            const messageWrapper = document.createElement('div');
+            messageWrapper.className = `chat-message-wrapper ${sender}`;
+            const messageDiv = document.createElement('div');
+            messageDiv.className = sender === 'user' ? 'chat-message-user' : 'chat-message-bot';
+            
+            if (sender === 'user') {
+                messageDiv.innerHTML = content;
+            } else {
+                // For bot messages, add the NT avatar
+                messageDiv.innerHTML = `
+                    <div class="flex items-center space-x-2 mb-2">
+                        <div class="w-8 h-8 bg-gradient-to-br from-orange-400 to-blue-500 rounded-full flex items-center justify-center text-white text-sm font-bold">
+                            NT
+                        </div>
+                        <span class="text-sm font-medium text-nt-blue">NT Assistant</span>
+                    </div>
+                    ${marked.parse(content)}
+                `;
+            }
+            
+            messageWrapper.appendChild(messageDiv);
+            guestChatMessages.appendChild(messageWrapper);
+            guestChatMessages.scrollTop = guestChatMessages.scrollHeight;
+        }
+
+        async function sendGuestMessage() {
+            const message = guestMessageInput.value.trim();
+            if (!message) return;
+
+            addGuestMessage(message, 'user');
+            guestMessageInput.value = '';
+            guestMessageInput.disabled = true;
+            guestSendButton.disabled = true;
+
+            try {
+                const response = await fetch("/ask_guest", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ question: message })
+                });
+
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let fullResponse = '';
+
+                // Add a temporary loading message with NT branding
+                const loadingMessageWrapper = document.createElement('div');
+                loadingMessageWrapper.className = 'chat-message-wrapper bot';
+                const loadingMessageDiv = document.createElement('div');
+                loadingMessageDiv.className = 'chat-message-bot';
+                loadingMessageDiv.innerHTML = `
+                    <div class="flex items-center space-x-2 mb-2">
+                        <div class="w-8 h-8 bg-gradient-to-br from-orange-400 to-blue-500 rounded-full flex items-center justify-center text-white text-sm font-bold">
+                            NT
+                        </div>
+                        <span class="text-sm font-medium text-nt-blue">NT Assistant</span>
+                    </div>
+                    <div class="flex space-x-1.5 py-2">
+                        <div class="w-2 h-2 bg-orange-400 rounded-full animate-bounce"></div>
+                        <div class="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                        <div class="w-2 h-2 bg-orange-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                    </div>`;
+                loadingMessageWrapper.appendChild(loadingMessageDiv);
+                guestChatMessages.appendChild(loadingMessageWrapper);
+                guestChatMessages.scrollTop = guestChatMessages.scrollHeight;
+
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    const chunkText = decoder.decode(value, { stream: true });
+                    fullResponse += chunkText;
+                    loadingMessageDiv.innerHTML = `
+                        <div class="flex items-center space-x-2 mb-2">
+                            <div class="w-8 h-8 bg-gradient-to-br from-orange-400 to-blue-500 rounded-full flex items-center justify-center text-white text-sm font-bold">
+                                NT
+                            </div>
+                            <span class="text-sm font-medium text-nt-blue">NT Assistant</span>
+                        </div>
+                        ${marked.parse(fullResponse)}`;
+                    guestChatMessages.scrollTop = guestChatMessages.scrollHeight;
+                }
+                loadingMessageWrapper.remove();
+                addGuestMessage(fullResponse, 'bot');
+
+            } catch (error) {
+                console.error('Guest Chat Error:', error);
+                const errorMessage = `ขออภัยครับ เกิดข้อผิดพลาด: ${error.message}\n\nกรุณาลองใหม่อีกครั้ง หรือติดต่อ 1322 เพื่อขอความช่วยเหลือ 📞`;
+                addGuestMessage(errorMessage, 'bot');
+            } finally {
+                guestMessageInput.disabled = false;
+                guestSendButton.disabled = false;
+                guestMessageInput.focus();
+            }
+        }
+
+        guestSendButton.addEventListener('click', sendGuestMessage);
+        guestMessageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendGuestMessage();
+            }
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add some interactive animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate promotion cards on scroll
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            // Apply animation to promotion cards
+            document.querySelectorAll('.promotion-card').forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = `opacity 0.6s ease ${index * 0.1}s, transform 0.6s ease ${index * 0.1}s`;
+                observer.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>

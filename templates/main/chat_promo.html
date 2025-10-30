@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="th" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สอบถามโปรโมชั่น - NT Package Internet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@tailwindcss/typography@0.5.2/dist/typography.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+        }
+        
+        /* NT Corporate Colors */
+        .nt-orange { background-color: #ff6b35; }
+        .nt-blue { background-color: #003b7a; }
+        .nt-light-blue { background-color: #4a90e2; }
+        .nt-gray { background-color: #f5f5f5; }
+        
+        .text-nt-orange { color: #ff6b35; }
+        .text-nt-blue { color: #003b7a; }
+        .text-nt-light-blue { color: #4a90e2; }
+        
+        .border-nt-orange { border-color: #ff6b35; }
+        .border-nt-blue { border-color: #003b7a; }
+        
+        .gradient-nt {
+            background: linear-gradient(135deg, #003b7a 0%, #4a90e2 50%, #ff6b35 100%);
+        }
+        
+        .hero-pattern {
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(255, 107, 53, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(74, 144, 226, 0.1) 0%, transparent 50%);
+        }
+        
+        .promotion-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid #ff6b35;
+        }
+        
+        .promotion-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 59, 122, 0.15);
+            border-left-color: #003b7a;
+        }
+        
+        .service-icon {
+            background: linear-gradient(45deg, #ff6b35, #4a90e2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Chat Widget Styles (adapted for chat_promo.html) */
+        .chat-toggle-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1001;
+            background: linear-gradient(135deg, #ff6b35, #003b7a);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
+            transition: all 0.3s ease;
+        }
+        
+        .chat-toggle-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.6);
+        }
+        
+        .chat-toggle-button.hidden-button {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .chat-window {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            z-index: 1000;
+            width: 380px;
+            height: 520px;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 59, 122, 0.15);
+            border: 2px solid #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: translateY(calc(100% + 20px));
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease-out;
+        }
+        
+        .chat-window.open {
+            transform: translateY(0);
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #003b7a, #4a90e2);
+            color: white;
+            padding: 1.25rem;
+            border-top-left-radius: 14px;
+            border-top-right-radius: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chat-messages {
+            flex-grow: 1;
+            padding: 1.25rem;
+            overflow-y: auto;
+            background-color: #fafafa;
+        }
+        
+        .chat-input-area {
+            padding: 1.25rem;
+            background-color: white;
+            border-bottom-left-radius: 14px;
+            border-bottom-right-radius: 14px;
+            display: flex;
+            align-items: center;
+            border-top: 1px solid #e5e5e5;
+        }
+        
+        .chat-message-user {
+            background: linear-gradient(135deg, #ff6b35, #ff8c61);
+            color: white;
+            padding: 0.875rem 1rem;
+            border-radius: 18px 18px 4px 18px;
+            margin-left: auto;
+            max-width: 80%;
+            box-shadow: 0 2px 8px rgba(255, 107, 53, 0.2);
+        }
+        
+        .chat-message-bot {
+            background-color: white;
+            color: #333;
+            padding: 0.875rem 1rem;
+            border-radius: 18px 18px 18px 4px;
+            margin-right: auto;
+            max-width: 80%;
+            border: 1px solid #e5e5e5;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .chat-message-wrapper {
+            display: flex;
+            margin-bottom: 1rem;
+        }
+        
+        .chat-message-wrapper.user {
+            justify-content: flex-end;
+        }
+        
+        .chat-message-wrapper.bot {
+            justify-content: flex-start;
+        }
+        
+        /* Custom scrollbar */
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        .message-fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+    <div id="app-container" class="relative flex h-screen overflow-hidden">
+        <!-- Main Chat Area -->
+        <main id="main-content" class="flex-1 flex flex-col bg-white">
+            <header class="p-4 border-b flex items-center justify-between shadow-sm bg-white border-gray-200">
+                <div class="flex items-center space-x-4">
+                    <h1 id="chatTitle" class="text-xl font-semibold truncate text-nt-blue">สอบถามโปรโมชั่นอินเทอร์เน็ต</h1>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <a href="/profile" class="px-4 py-2 font-semibold text-nt-blue border border-nt-blue rounded-lg hover:bg-nt-blue hover:text-white transition-colors flex items-center"><i class="fas fa-user-circle mr-2"></i>โปรไฟล์</a>
+                    <form action="/logout" method="post">
+                        <button type="submit" class="px-4 py-2 font-semibold text-white nt-orange rounded-lg hover:opacity-90 transition-colors flex items-center"><i class="fas fa-sign-out-alt mr-2"></i>ออกจากระบบ</button>
+                    </form>
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-4 md:p-6">
+                <div id="chatMessages" class="max-w-4xl mx-auto space-y-6">
+                     <div class="message-fade-in flex items-start gap-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-orange-400 to-blue-500 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0">NT</div>
+                        <div class="chat-message-bot p-3 rounded-xl rounded-bl-lg shadow-md max-w-xl prose prose-sm">
+                            <p>สวัสดีครับ! สนใจโปรโมชั่นอินเทอร์เน็ตแบบไหนดีครับ? พิมพ์คำถามของคุณได้เลย</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-t bg-white border-gray-200">
+                <div class="max-w-4xl mx-auto">
+                    <div class="relative">
+                        <input type="text" id="messageInput" placeholder="พิมพ์คำถามของคุณที่นี่..." class="w-full rounded-full py-3 pl-5 pr-16 focus:outline-none focus:ring-2 focus:ring-nt-orange shadow-sm bg-gray-50 border border-gray-300 text-gray-800 placeholder-gray-500">
+                        <button id="sendButton" class="absolute right-2 top-1/2 -translate-y-1/2 p-3 bg-gradient-to-r from-orange-500 to-blue-500 hover:from-orange-600 hover:to-blue-600 text-white rounded-full transition-all duration-200 shadow hover:shadow-lg"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const fixedModel = 'gemini-1.5-flash'; // กำหนดโมเดลตายตัว
+
+        function addMessage(content, sender, stream = false) {
+            const messageWrapper = document.createElement('div');
+            messageWrapper.className = 'message-fade-in flex items-start gap-3';
+            let messageContentDiv;
+
+            if (sender === 'user') {
+                messageWrapper.classList.add('justify-end');
+                messageWrapper.innerHTML = `<div class="chat-message-user p-3 rounded-xl rounded-br-lg shadow-md max-w-xl prose prose-sm prose-invert">${marked.parse(content)}</div><div class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-bold flex-shrink-0">คุณ</div>`;
+            } else {
+               messageWrapper.innerHTML = `<div class="w-10 h-10 bg-gradient-to-br from-orange-400 to-blue-500 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0">NT</div><div class="chat-message-bot message-content p-3 rounded-xl rounded-bl-lg shadow-md max-w-xl prose prose-sm"></div>`;
+                messageContentDiv = messageWrapper.querySelector('.message-content');
+                if (stream) {
+                    messageContentDiv.innerHTML = `<div class="flex space-x-1.5 py-1"><div class="w-2 h-2 bg-orange-400 rounded-full animate-bounce"></div><div class="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div><div class="w-2 h-2 bg-orange-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div></div>`;
+                } else {
+                    messageContentDiv.innerHTML = marked.parse(content);
+                }
+            }
+            chatMessages.appendChild(messageWrapper);
+            chatMessages.parentElement.scrollTop = chatMessages.parentElement.scrollHeight;
+            return messageContentDiv;
+        }
+
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            addMessage(message, 'user');
+            messageInput.value = '';
+            messageInput.disabled = true;
+            sendButton.disabled = true;
+
+            const botMessageDiv = addMessage('', 'bot', true);
+
+            try {
+                const response = await fetch("/ask_promo", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ question: message, model: fixedModel })
+                });
+
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let fullResponse = '';
+                let isFirstChunk = true;
+
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    if (isFirstChunk) {
+                        botMessageDiv.innerHTML = '';
+                        isFirstChunk = false;
+                    }
+                    const chunkText = decoder.decode(value, { stream: true });
+                    fullResponse += chunkText;
+                    botMessageDiv.innerHTML = marked.parse(fullResponse.replace(/\n\s*-\s/g, '\n\n- '));
+                    chatMessages.parentElement.scrollTop = chatMessages.parentElement.scrollHeight;
+                }
+                botMessageDiv.innerHTML = marked.parse(fullResponse.replace(/\n\s*-\s/g, '\n\n- '));
+                chatMessages.parentElement.scrollTop = chatMessages.parentElement.scrollHeight;
+
+            } catch (error) {
+                botMessageDiv.innerHTML = `<p class="text-red-500">ขออภัย, เกิดข้อผิดพลาด: ${error.message}</p>`;
+                console.error('Streaming Error:', error);
+            } finally {
+                messageInput.disabled = false;
+                sendButton.disabled = false;
+                messageInput.focus();
+            }
+        }
+
+        sendButton.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            messageInput.focus();
+        });
+    </script>
+</body>
+</html>

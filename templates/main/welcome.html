@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="th" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NT - ผู้ช่วยแนะนำแพ็กเกจเน็ต AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+    #typed-bot-message::after {
+    content: '|';
+    animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+        0%, 100% { opacity: 0; }
+        50% { opacity: 1; }
+     }
+        body {
+            font-family: 'Sarabun', sans-serif;
+        }
+        
+        /* NT Corporate Colors */
+        .nt-orange { background-color: #ffc800; }
+        .nt-blue { background-color: #003b7a; }
+        .nt-light-blue { background-color: #4a90e2; }
+        .nt-gray { background-color: #f5f5f5; }
+        
+        .text-nt-orange { color: #ffc800; }
+        .text-nt-blue { color: #003b7a; }
+        .text-nt-light-blue { color: #4a90e2; }
+        
+        .border-nt-orange { border-color: #ffc800; }
+        .border-nt-blue { border-color: #003b7a; }
+        
+        .gradient-nt {
+            background: linear-gradient(135deg, #003b7a 0%, #4a90e2 50%, #ffc800 100%);
+        }
+        
+        .hero-pattern {
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(255, 200, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(74, 144, 226, 0.1) 0%, transparent 50%);
+        }
+        
+        .chatbot-highlight {
+            background: linear-gradient(135deg, #ffc800, #003b7a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes pulse-glow {
+            from {
+                box-shadow: 0 0 20px rgba(255, 200, 0, 0.4);
+            }
+            to {
+                box-shadow: 0 0 30px rgba(255, 200, 0, 0.8);
+            }
+        }
+        
+        .floating-bot {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        /* Enhanced Chat Widget Styles */
+        .chat-toggle-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1001;
+            background: linear-gradient(135deg, #ffc800, #003b7a);
+            color: white;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(255, 200, 0, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .chat-toggle-button::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            background: linear-gradient(135deg, #ffc800, #003b7a);
+            border-radius: 50%;
+            z-index: -1;
+            animation: pulse-ring 2s infinite;
+        }
+        
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1.3);
+                opacity: 0;
+            }
+        }
+        
+        .chat-toggle-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 35px rgba(255, 200, 0, 0.6);
+        }
+        
+        .chat-toggle-button.hidden-button {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .chat-window {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            z-index: 1000;
+            width: 420px;
+            height: 600px;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 59, 122, 0.2);
+            border: 3px solid #ffc800;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: translateY(calc(100% + 20px));
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .chat-window.open {
+            transform: translateY(0);
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #003b7a, #4a90e2);
+            color: white;
+            padding: 1.5rem;
+            border-top-left-radius: 17px;
+            border-top-right-radius: 17px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+        
+        .chat-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #ffc800, #003b7a, #ffc800);
+        }
+        
+        .chat-messages {
+            flex-grow: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            background: linear-gradient(180deg, #fafafa 0%, #f0f9ff 100%);
+        }
+        
+        .chat-input-area {
+            padding: 1.5rem;
+            background-color: white;
+            border-bottom-left-radius: 17px;
+            border-bottom-right-radius: 17px;
+            display: flex;
+            align-items: center;
+            border-top: 2px solid #f0f0f0;
+        }
+        
+        .chat-message-user {
+            background: linear-gradient(135deg, #ffc800, #ff8c61);
+            color: white;
+            padding: 1rem 1.25rem;
+            border-radius: 20px 20px 5px 20px;
+            margin-left: auto;
+            max-width: 85%;
+            box-shadow: 0 4px 12px rgba(255, 140, 97, 0.3);
+            font-weight: 500;
+        }
+        
+        .chat-message-bot {
+            background-color: white;
+            color: #333;
+            padding: 1rem 1.25rem;
+            border-radius: 20px 20px 20px 5px;
+            margin-right: auto;
+            max-width: 85%;
+            border: 2px solid #e5e5e5;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .chat-message-wrapper {
+            display: flex;
+            margin-bottom: 1.25rem;
+        }
+        
+        .chat-message-wrapper.user {
+            justify-content: flex-end;
+        }
+        
+        .chat-message-wrapper.bot {
+            justify-content: flex-start;
+        }
+        
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .quick-action-btn {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .quick-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Package recommendation cards */
+        .package-card {
+            background: white;
+            border: 2px solid #e5e5e5;
+            border-radius: 15px;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            transition: all 0.3s ease;
+        }
+        
+        .package-card:hover {
+            border-color: #ffc800;
+            box-shadow: 0 8px 20px rgba(255, 200, 0, 0.2);
+        }
+        
+        .package-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #003b7a;
+        }
+        
+        .package-speed {
+            color: #ffc800;
+            font-weight: 600;
+        }
+        
+        /* Notification badge for chat button */
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4444;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-5px); }
+            60% { transform: translateY(-3px); }
+        }
+        
+        /* Custom scrollbar */
+        .chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #ffc800, #003b7a);
+            border-radius: 4px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #003b7a, #ffc800);
+        }
+        
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+            .chat-window {
+                width: calc(100vw - 40px);
+                height: 70vh;
+                bottom: 90px;
+                right: 20px;
+                left: 20px;
+            }
+        }
+        .welcome-block {
+            height: 100vh;
+            position: relative;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+            background-color: #001a33; /* Dark blue fallback */
+        }
+        #network-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        .fade-in-section .feature-box {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .fade-in-section.is-visible .feature-box {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .fade-in-section.is-visible .feature-box:nth-child(2) {
+            transition-delay: 0.2s;
+        }
+        .fade-in-section.is-visible .feature-box:nth-child(3) {
+            transition-delay: 0.3s;
+        }
+
+        /* Animation for feature icons on hover */
+        .feature-box .fas {
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55); /* More bouncy transition */
+        }
+
+        .feature-box:hover .fas {
+            transform: scale(1.3) rotate(360deg) translateY(-10px); /* Exaggerated effect */
+        }
+
+        .header-scrolled {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transform: translateY(0);
+            transition: transform 0.3s ease-in-out, background-color 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-800">
+    <div class="min-h-screen flex flex-col">
+        <!-- Header -->
+                <header id="main-header" class="bg-white shadow-lg border-b-2 border-nt-orange fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+            <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="text-3xl font-bold text-nt-blue">NT</div>
+                    <div class="h-8 w-px bg-gray-300"></div>
+                    <div class="text-sm text-gray-600">ผู้ช่วย AI แนะนำแพ็กเกจ</div>
+                </div>
+                <nav class="hidden md:flex items-center space-x-6">
+                    <a href="#chatbot" class="text-nt-orange font-semibold hover:text-nt-blue transition-colors">ผู้ช่วย AI</a>
+                    <a href="#packages" class="text-gray-700 hover:text-nt-orange transition-colors">แพ็กเกจ</a>
+                    <a href="#promotions" class="text-gray-700 hover:text-nt-orange transition-colors">โปรโมชั่น</a>
+                    <a href="#support" class="text-gray-700 hover:text-nt-orange transition-colors">ช่วยเหลือ</a>
+                </nav>
+                <div class="flex items-center space-x-3">
+                    <button onclick="openChatBot()" class="px-6 py-2 text-white nt-orange rounded-lg hover:opacity-90 transition-all pulse-glow">
+                        <i class="fas fa-robot mr-2"></i>
+                        เริ่มแชท
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Welcome Animation Block -->
+        <section class="welcome-block fade-in-section">
+            <canvas id="network-canvas"></canvas>
+            <div class="relative z-10 p-4">
+                <h1 class="text-5xl md:text-7xl font-bold mb-4 drop-shadow-lg">ยินดีต้อนรับสู่ NT AI Assistant</h1>
+                <p class="text-xl md:text-2xl mb-8 drop-shadow-md">ผู้ช่วยค้นหาแพ็กเกจอินเทอร์เน็ตที่ดีที่สุดสำหรับคุณ</p>
+                {% if not user %}
+                <a href="/login" class="inline-block px-10 py-4 border-2 border-white rounded-full text-lg font-semibold hover:bg-white hover:text-nt-blue transition-all transform hover:scale-105">
+                    เข้าสู่ระบบเพื่อเริ่มแชท <i class="fas fa-comments ml-2"></i>
+                </a>
+                <button id="guest-login-btn" class="inline-block px-10 py-4 border-2 border-white rounded-full text-lg font-semibold hover:bg-white hover:text-nt-blue transition-all transform hover:scale-105">
+                    แชทแบบไม่เข้าสู่ระบบ <i class="fas fa-user-secret ml-2"></i>
+                </button>
+                {% else %}
+                <a href="/" class="inline-block px-10 py-4 border-2 border-white rounded-full text-lg font-semibold hover:bg-white hover:text-nt-blue transition-all transform hover:scale-105">
+                    เข้าสู่หน้าแชท <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Hero Section - Chatbot Focused -->
+                <main class="flex-grow">
+            <section id="chatbot" class="bg-white py-20 fade-in-section">
+                <div class="container mx-auto px-4">
+                    <div class="grid lg:grid-cols-2 gap-12 items-center">
+                        <!-- Left Content -->
+                        <div class="text-center lg:text-left">
+                            <h1 class="text-5xl md:text-6xl font-bold text-nt-blue leading-tight mb-6">
+                                <span class="chatbot-highlight">ผู้ช่วย AI</span><br>
+                                แนะนำแพ็กเกจเน็ต<br>
+                                <span class="text-nt-orange">ที่ใช่สำหรับคุณ</span>
+                            </h1>
+                            <p class="text-xl text-gray-600 mb-8 leading-relaxed">
+                                - แชทง่ายๆ รับคำแนะนำแพ็กเกจเน็ตที่เหมาะกับการใช้งานและงบประมาณของคุณ<br>
+                                - ระบบ AI ที่เข้าใจความต้องการและให้คำแนะนำที่ตรงใจ<br>
+                                - ตอบทันที 24/7 ไม่ต้องรอคิว
+                            </p>
+                            
+                            {% if not user %}
+                            <a href="/login">
+                            <button class="px-20 py-4 text-lg font-semibold text-white nt-orange rounded-full hover:opacity-90 transition-all transform hover:scale-105 pulse-glow">
+                                <i class="fas fa-robot mr-3"></i>
+                                เริ่มคุยกับผู้ช่วย AI เลย!
+                            </button>
+                            </a>
+                            {% else %}
+                            <a href="/">
+                            <button class="px-20 py-4 text-lg font-semibold text-white nt-orange rounded-full hover:opacity-90 transition-all transform hover:scale-105 pulse-glow">
+                                <i class="fas fa-comments mr-3"></i>
+                                เปิดหน้าแชทของคุณ
+                            </button>
+                            </a>
+                            {% endif %}
+                           
+                            <!-- Feature highlights -->
+                            <div class="grid sm:grid-cols-3 gap-4 text-center py-5 ">
+                                <div class="p-4 bg-white/80 rounded-lg">
+                                    
+                                    <div class="font-semibold text-nt-blue">แนะนำตรงใจ</div>
+                                    <div class="text-sm text-gray-600">วิเคราะห์ความต้องการ</div>
+                                </div>
+                                <div class="p-4 bg-white/80 rounded-lg">
+                                    <div class="font-semibold text-nt-blue">ตอบทันที</div>
+                                    <div class="text-sm text-gray-600">ไม่ต้องรอคิว</div>
+                                </div>
+                                <div class="p-4 bg-white/80 rounded-lg">
+                                    <div class="font-semibold text-nt-blue">ประหยัด</div>
+                                    <div class="text-sm text-gray-600">เลือกแพ็กที่คุ้ม</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right Content - Interactive Demo -->
+                        <div class="relative">
+                            <div class="bg-white rounded-3xl shadow-2xl p-8 floating-bot">
+                                <div class="text-center mb-6">
+                                    <div class="w-20 h-20 bg-gradient-to-br from-nt-orange to-nt-blue rounded-full flex items-center justify-center text-black text-3xl font-bold mx-auto mb-4">
+                                        NT
+                                    </div>
+                                    <h3 class="text-2xl font-bold text-nt-blue mb-2">ผู้ช่วย AI ของ NT</h3>
+                                    <p class="text-gray-600">พร้อมช่วยคุณหาแพ็กเกจที่ใช่!</p>
+                                </div>
+                                
+                               <!-- Sample conversation with typing effect -->
+                                    <div class="space-y-4 mb-6">
+                                    <!-- User message (พิมพ์ทีละตัว) -->
+                                    <div class="bg-gray-100 p-3 rounded-2xl rounded-bl-sm text-black">
+                                        <p class="text-sm" id="typed-user-message"></p>
+                                    </div>
+
+                                    <!-- Bot message (พิมพ์ทีละตัว) -->
+                                    <div class="bg-gradient-to-r from-nt-orange to-nt-blue text-black p-3 rounded-2xl rounded-br-sm ml-8">
+                                        <p class="text-sm" id="typed-bot-message"></p>
+                                    </div>
+                                    </div>
+                                
+                                <button onclick="openChatBot()" class="w-full py-3 bg-gradient-to-r from-nt-orange to-nt-blue text-black rounded-full font-semibold hover:opacity-90 transition-all">
+                                    เริ่มคุยเลย! 💬
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Features Section -->
+            <section id="features" class="py-16 bg-white fade-in-section">
+                <div class="container mx-auto px-4">
+                    <div class="text-center mb-12">
+                        <h2 class="text-4xl font-bold text-nt-blue mb-4">คุณสมบัติเด่น</h2>
+                        <p class="text-gray-600 text-lg">ค้นพบความสามารถของผู้ช่วย AI ที่จะทำให้การเลือกแพ็กเกจเป็นเรื่องง่าย</p>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <!-- Feature 1: Intelligent Chatbot -->
+                        <div class="feature-box text-center p-8 rounded-2xl bg-gray-50 hover:bg-white hover:shadow-xl transition-all transform hover:-translate-y-2">
+                            <div class="text-5xl mb-4 text-nt-orange">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-nt-blue mb-3">AI แนะนำแพ็กเกจ</h3>
+                            <p class="text-gray-600">AI อัจฉริยะที่เข้าใจภาษาพูด สามารถวิเคราะห์ความต้องการและแนะนำแพ็กเกจที่เหมาะสมกับคุณที่สุดได้ทันที ตลอด 24 ชั่วโมง</p>
+                        </div>
+                        
+                        <!-- Feature 2: Chat History -->
+                        <div class="feature-box text-center p-8 rounded-2xl bg-gray-50 hover:bg-white hover:shadow-xl transition-all transform hover:-translate-y-2">
+                            <div class="text-5xl mb-4 text-nt-orange">
+                                <i class="fas fa-history"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-nt-blue mb-3">บันทึกประวัติการแชท</h3>
+                            <p class="text-gray-600">กลับมาดูประวัติการสนทนาและข้อเสนอที่เคยได้รับได้เสมอ เพียงเข้าสู่ระบบก็สามารถจัดการและดูแชทเก่าของคุณได้ทุกเมื่อ</p>
+                        </div>
+                        
+                        <!-- Feature 3: Easy Comparison -->
+                        <div class="feature-box text-center p-8 rounded-2xl bg-gray-50 hover:bg-white hover:shadow-xl transition-all transform hover:-translate-y-2">
+                            <div class="text-5xl mb-4 text-nt-orange">
+                                <i class="fas fa-search-dollar"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-nt-blue mb-3">เปรียบเทียบง่าย คุ้งค่า</h3>
+                            <p class="text-gray-600">รับข้อมูลแพ็กเกจในรูปแบบที่เข้าใจง่าย เปรียบเทียบราคาและความเร็วได้ทันที ช่วยให้คุณตัดสินใจเลือกสิ่งที่คุ้มค่าที่สุดสำหรับคุณ</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FAQ Section -->
+            <section id="faq" class="py-16 bg-gray-50 fade-in-section">
+                <div class="container mx-auto px-4">
+                    <div class="text-center mb-12">
+                        <h2 class="text-4xl font-bold text-nt-blue mb-4">คำถามที่พบบ่อย</h2>
+                        <p class="text-gray-600 text-lg">รวบรวมคำถามที่พบบ่อยเกี่ยวกับการใช้งาน AI Assistant และแพ็กเกจอินเทอร์เน็ต</p>
+                    </div>
+                    
+                    <div class="max-w-3xl mx-auto space-y-6">
+                        <!-- FAQ Item 1 -->
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="text-xl font-semibold text-nt-blue mb-2">ผู้ช่วย AI ของ NT ทำงานอย่างไร?</h3>
+                            <p class="text-gray-700">ผู้ช่วย AI ของเราใช้เทคโนโลยีปัญญาประดิษฐ์ขั้นสูงในการวิเคราะห์ความต้องการของคุณจากข้อความที่คุณพิมพ์เข้ามา จากนั้นจะค้นหาและแนะนำแพ็กเกจอินเทอร์เน็ตที่เหมาะสมที่สุดจากฐานข้อมูลของเรา</p>
+                        </div>
+                        
+                        <!-- FAQ Item 2 -->
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="text-xl font-semibold text-nt-blue mb-2">ข้อมูลส่วนตัวของฉันจะปลอดภัยหรือไม่?</h3>
+                            <p class="text-gray-700">เราให้ความสำคัญกับความเป็นส่วนตัวและความปลอดภัยของข้อมูลของคุณเป็นอย่างยิ่ง ข้อมูลที่คุณให้จะถูกใช้เพื่อวัตถุประสงค์ในการแนะนำแพ็กเกจเท่านั้น และจะไม่ถูกเปิดเผยหรือนำไปใช้ในทางที่ผิด</p>
+                        </div>
+
+                        <!-- FAQ Item 3 -->
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="text-xl font-semibold text-nt-blue mb-2">แพ็กเกจที่แนะนำมาจากไหน?</h3>
+                            <p class="text-โปรโมชั่นพิเศษgray-700">แพ็กเกจที่เราแนะนำมาจากฐานข้อมูลแพ็กเกจอินเทอร์เน็ตของ NT ที่เป็นปัจจุบันและครอบคลุม เรามุ่งมั่นที่จะนำเสนอข้อมูลที่ถูกต้องและเป็นประโยชน์ที่สุดแก่คุณ</p>
+                        </div>
+
+                        <!-- FAQ Item 4 -->
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="text-xl font-semibold text-nt-blue mb-2">ฉันจะสมัครแพ็กเกจที่แนะนำได้อย่างไร?</h3>
+                            <p class="text-gray-700">หลังจากที่คุณได้รับคำแนะนำแพ็กเกจที่ถูกใจแล้ว คุณสามารถติดต่อเจ้าหน้าที่ของเราผ่านช่องทางที่ระบุไว้ในหน้าติดต่อเรา หรือคลิกที่ปุ่มสมัครในหน้าแชทเพื่อดำเนินการต่อได้ทันที</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        
+            <!-- Support Section -->
+            <section class="py-16 gradient-nt fade-in-section">
+                <div class="container mx-auto px-4 text-center">
+                    <h2 class="text-4xl font-bold text-white mb-6">ต้องการความช่วยเหลือ?</h2>
+                    <p class="text-white/90 text-lg mb-8">ทีมงานผู้เชี่ยวชาญพร้อมให้บริการคุณตลอด 24 ชั่วโมง</p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                        <button class="px-8 py-4 bg-white text-nt-blue font-semibold rounded-full hover:bg-gray-100 transition-all">
+                            <i class="fas fa-phone mr-2"></i>
+                            โทร 1322
+                        </button>
+                        <button class="px-8 py-4 bg-white/20 text-white border-2 border-white font-semibold rounded-full hover:bg-white hover:text-nt-blue transition-all">
+                            <i class="fas fa-comment mr-2"></i>
+                            แชทสด
+                        </button>
+                        <button class="px-8 py-4 bg-white/20 text-white border-2 border-white font-semibold rounded-full hover:bg-white hover:text-nt-blue transition-all">
+                            <i class="fas fa-store mr-2"></i>
+                            หาสาขา
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        
+
+        <!-- Footer -->
+        <footer class="bg-white border-t border-gray-200 py-12">
+            <div class="container mx-auto px-4">
+                <div class="grid md:grid-cols-4 gap-8">
+                    <div>
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="text-2xl font-bold text-nt-blue">NT</div>
+                            <div class="text-sm text-gray-600">โทรคมนาคมแห่งชาติ</div>
+                        </div>
+                        <p class="text-gray-600 text-sm">
+                            บริษัท โทรคมนาคมแห่งชาติ จำกัด (มหาชน)<br>
+                            99 ถนนแจ้งวัฒนะ แขวงทุ่งสองห้อง<br>
+                            เขตหลักสี่ กรุงเทพ 10210
+                        </p>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-nt-blue mb-4">บริการ</h4>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li><a href="#" class="hover:text-nt-orange transition-colors">NT Fiber Plus</a></li>
+                            <li><a href="#" class="hover:text-nt-orange transition-colors">NT Mobile</a></li>
+                            <li><a href="#" class="hover:text-nt-orange transition-colors">NT SME Plus</a></li>
+                            <li><a href="#" class="hover:text-nt-orange transition-colors">NT Cloud</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-nt-blue mb-4">สนับสนุน</h4>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li><a href="#" class="hover:text-nt-orange transition-colors">ศูนย์ช่วยเหลือ</a></li>
+                            <li><a href="#" class="hover:text-nt-orange transition-colors">คู่มือการใช้งาน</a></li>
+                            <li><a href="#" class="hover:text-nt-orange transition-colors">ติดต่อเรา</a></li>
+                            <li><a href="#" class="hover:text-nt-orange transition-colors">หาสาขา</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-nt-blue mb-4">ติดตาม</h4>
+                        <div class="flex space-x-4">
+                            <a href="#" class="text-gray-400 hover:text-nt-orange transition-colors">
+                                <i class="fab fa-facebook-f text-xl"></i>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-nt-orange transition-colors">
+                                <i class="fab fa-line text-xl"></i>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-nt-orange transition-colors">
+                                <i class="fab fa-youtube text-xl"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-t border-gray-200 mt-8 pt-8 text-center text-sm text-gray-600">
+                    <p>&copy; 2024 บริษัท โทรคมนาคมแห่งชาติ จำกัด (มหาชน) สงวนลิขสิทธิ์</p>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Scroll to Top Button -->
+        <button id="scrollToTopBtn" 
+                class="fixed bottom-8 right-8 z-50 w-12 h-12 rounded-full bg-white text-nt-blue shadow-lg hover:bg-nt-blue hover:text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-nt-orange opacity-0 translate-y-4 transition-all duration-300">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+    </div>
+
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const userMessage = "สวัสดีครับ! อยากได้แพ็กเกจเน็ตบ้านความเร็วดีๆ ราคาไม่แพงครับ";
+            const botMessage = "ใช้งานกี่คนครับ? ดูหนัง Netflix บ่อยไหม? งบประมาณประมาณเท่าไหร่ดีครับ?";
+            const userTarget = document.getElementById("typed-user-message");
+            const botTarget = document.getElementById("typed-bot-message");
+
+            if(userTarget && botTarget) {
+                let i = 0;
+                let j = 0;
+
+                function typeUser() {
+                    if (i < userMessage.length) {
+                        userTarget.innerHTML += userMessage.charAt(i);
+                        i++;
+                        setTimeout(typeUser, 30);
+                    } else {
+                        setTimeout(typeBot, 800); // หน่วงก่อนบอทพิมพ์
+                    }
+                }
+
+                function typeBot() {
+                    if (j < botMessage.length) {
+                        botTarget.innerHTML += botMessage.charAt(j);
+                        j++;
+                        setTimeout(typeBot, 30);
+                    }
+                }
+
+                setTimeout(typeUser, 500); // เริ่มพิมพ์หลังโหลด
+            }
+        });
+
+        // Network Link Canvas Animation
+        document.addEventListener('DOMContentLoaded', function () {
+            const canvas = document.getElementById('network-canvas');
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            
+            const resizeCanvas = () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                init();
+            };
+
+            class Particle {
+                constructor(x, y, directionX, directionY, size, color) {
+                    this.x = x;
+                    this.y = y;
+                    this.directionX = directionX;
+                    this.directionY = directionY;
+                    this.size = size;
+                    this.color = color;
+                }
+
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                }
+
+                update() {
+                    if (this.x > canvas.width || this.x < 0) {
+                        this.directionX = -this.directionX;
+                    }
+                    if (this.y > canvas.height || this.y < 0) {
+                        this.directionY = -this.directionY;
+                    }
+                    this.x += this.directionX;
+                    this.y += this.directionY;
+                    this.draw();
+                }
+            }
+
+            function init() {
+                particles = [];
+                let numberOfParticles = (canvas.height * canvas.width) / 9000;
+                for (let i = 0; i < numberOfParticles; i++) {
+                    let size = (Math.random() * 2) + 1;
+                    let x = (Math.random() * ((canvas.width - size * 2) - (size * 2)) + size * 2);
+                    let y = (Math.random() * ((canvas.height - size * 2) - (size * 2)) + size * 2);
+                    let directionX = (Math.random() * .4) - .2;
+                    let directionY = (Math.random() * .4) - .2;
+                    let color = 'rgba(255, 200, 0, 0.8)'; // NT Orange
+                    particles.push(new Particle(x, y, directionX, directionY, size, color));
+                }
+            }
+
+            function connect() {
+                let opacityValue = 1;
+                for (let a = 0; a < particles.length; a++) {
+                    for (let b = a; b < particles.length; b++) {
+                        let distance = ((particles[a].x - particles[b].x) * (particles[a].x - particles[b].x)) + 
+                                     ((particles[a].y - particles[b].y) * (particles[a].y - particles[b].y));
+                        if (distance < (canvas.width/7) * (canvas.height/7)) {
+                            opacityValue = 1 - (distance/20000);
+                            ctx.strokeStyle = 'rgba(74, 144, 226,' + opacityValue + ')'; // NT Light Blue
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.moveTo(particles[a].x, particles[a].y);
+                            ctx.lineTo(particles[b].x, particles[b].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            function animate() {
+                requestAnimationFrame(animate);
+                ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+                for (let i = 0; i < particles.length; i++) {
+                    particles[i].update();
+                }
+                connect();
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+            
+            resizeCanvas();
+            animate();
+        });
+
+        // Fade-in on scroll animation
+        document.addEventListener('DOMContentLoaded', function () {
+            const sections = document.querySelectorAll('.fade-in-section');
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1 // Trigger when 10% of the element is visible
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+        });
+
+        // --- Scroll to Top Button Logic ---
+        document.addEventListener('DOMContentLoaded', function() {
+            const scrollToTopBtn = document.getElementById('scrollToTopBtn');
+            const header = document.getElementById('main-header');
+
+            if (scrollToTopBtn) {
+                window.addEventListener('scroll', function() {
+                    if (window.scrollY > 300) {
+                        scrollToTopBtn.classList.remove('opacity-0', 'translate-y-4');
+                    } else {
+                        scrollToTopBtn.classList.add('opacity-0', 'translate-y-4');
+                    }
+
+                    if (window.scrollY > 50) {
+                        header.classList.add('header-scrolled');
+                    } else {
+                        header.classList.remove('header-scrolled');
+                    }
+                });
+
+                scrollToTopBtn.addEventListener('click', function() {
+                    window.scrollTo({top: 0, behavior: 'smooth'});
+                });
+            }
+        });
+
+        const guestLoginBtn = document.getElementById('guest-login-btn');
+        if (guestLoginBtn) {
+            guestLoginBtn.addEventListener('click', async () => {
+                try {
+                    const response = await fetch('/guest/login', { method: 'POST' });
+                    if (response.ok) {
+                        window.location.href = '/';
+                    } else {
+                        console.error('Guest login failed');
+                    }
+                } catch (error) {
+                    console.error('Error during guest login:', error);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

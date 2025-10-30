@@ -1,0 +1,2242 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced AI Chat - Lorem ipsum dolor sit.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@tailwindcss/typography@0.5.2/dist/typography.min.css" rel="stylesheet">
+    <style>
+        :root {
+        /* NT Corporate Light Theme */
+        --bg-primary: #f4f7f9;
+        --text-primary: #1d2d3f;
+        --bg-secondary: #ffffff;
+        --text-secondary: #5b6c7f;
+        --border-color: #e6eaf0;
+        --input-bg: #ffffff;
+        --input-text: #1d2d3f;
+        --input-placeholder: #8a96a5;
+        --input-border: #d0d7e0;
+        --button-bg: #003b7a; /* NT Blue */
+        --button-hover-bg: #002c5c; /* Darker NT Blue */
+        --button-text: #ffffff;
+        --sidebar-bg: #ffffff;
+        --sidebar-text: #1d2d3f;
+        --sidebar-border: #e6eaf0;
+        --sidebar-hover-bg: #f4f7f9;
+        --header-bg: #ffffff;
+        --header-border: #e6eaf0;
+        --chat-bg-user: #003b7a; /* NT Blue */
+        --chat-text-user: #ffffff;
+        --chat-bg-bot: #e9eef3;
+        --chat-text-bot: #1d2d3f;
+        --accent-color: rgba(0, 59, 122, 0.1); /* NT Blue transparent */
+        --success-color: #10b981;
+        --error-color: #ef4444;
+        --warning-color: #f59e0b;
+        --info-color: #3b82f6;
+    }
+
+    html.dark {
+        /* Luxury Dark Theme */
+        --bg-primary: #050e1c;
+        --text-primary: #ccd6f6;
+        --bg-secondary: #1e1e1e;
+        --text-secondary: #8892b0;
+        --border-color: #2e2e2e;
+        --input-bg: #2e2e2e;
+        --input-text: #ccd6f6;
+        --input-placeholder: #8892b0;
+        --input-border: #ffffff;
+        --button-bg: #ffc800;
+        --button-hover-bg: #d1b593;
+        --button-text: #0a192f;
+        --sidebar-bg: #2e2e2e;
+        --sidebar-text: #ccd6f6;
+        --sidebar-border: #343434;
+        --sidebar-hover-bg: #374151;
+        --header-bg: #1e1e1e;
+        --header-border: #1e1e1e;
+        --chat-bg-user: #f1c131e7;
+        --chat-text-user: #ffffff;
+        --chat-bg-bot: #3d3d3d;
+        --chat-text-bot: #f3f6ff;
+        --accent-color: #eab20857;
+    }
+
+    body { 
+        font-family: 'Sarabun', sans-serif; 
+        background-color: var(--bg-primary); 
+        color: var(--text-primary); 
+    }
+
+    #sidebar {
+        transition: transform 0.3s ease-in-out, width 0.3s ease-in-out;
+        background-color: var(--sidebar-bg);
+        color: var(--sidebar-text);
+        border-right: 1px solid var(--sidebar-border);
+    }
+
+    #sidebarToggle i {
+        transition: transform 0.3s ease-in-out;
+    }
+
+    .active-session { 
+        background-color: var(--accent-color); 
+        color: var(--button-text); 
+    }
+
+    .prose :where(code):not(:where([class~="not-prose"] *))::before, 
+    .prose :where(code):not(:where([class~="not-prose"] *))::after { 
+        content: ""; 
+    }
+
+    .message-fade-in { 
+        animation: fadeIn 0.4s ease-in-out; 
+    }
+
+    @keyframes fadeIn { 
+        from { opacity: 0; transform: translateY(15px); } 
+        to { opacity: 1; transform: translateY(0); } 
+    }
+
+    .ai-avatar { 
+        background-color: var(--chat-bg-bot); 
+        color: var(--chat-text-bot); 
+    }
+
+    
+
+    .dark .prose { 
+        color: var(--chat-text-bot); 
+    }
+
+    /* Desktop Sidebar Hidden State */
+    @media (min-width: 1024px) {
+        .sidebar-hidden-desktop { 
+            width: 0 !important; 
+            padding: 0 !important; 
+            opacity: 0 !important; 
+            overflow: hidden; 
+            border-right: none; 
+        }
+    }
+
+    /* Collapsed Sidebar Styles */
+    #app-container.sidebar-collapsed #sidebar {
+        width: 88px; /* w-22 */
+    }
+    #app-container.sidebar-collapsed .sidebar-text-label {
+        display: none;
+    }
+    #app-container.sidebar-collapsed #user-menu-popup .sidebar-text-label {
+        display: inline; /* Override the rule above for the popup */
+    }
+    #app-container.sidebar-collapsed #sidebar button,
+    #app-container.sidebar-collapsed #sidebar a {
+        justify-content: center;
+    }
+    #app-container.sidebar-collapsed .category-header {
+        justify-content: center;
+    }
+    #app-container.sidebar-collapsed .chat-history-container > * {
+        display: none; /* Hide children, but keep container for flex-grow */
+    }
+    #app-container.sidebar-collapsed #user-menu-button .flex.items-center.gap-3 {
+        justify-content: center;
+    }
+    #app-container.sidebar-collapsed #user-menu-popup {
+        left: 100%;
+        right: auto;
+        bottom: 1rem; /* 16px */
+        width: max-content;
+        margin-left: 0.5rem; /* 8px */
+    }
+    #app-container.sidebar-collapsed .sidebar-header {
+        justify-content: center;
+    }
+
+    /* Animations */
+    @keyframes fade-in-right { 
+        from { opacity: 0; transform: translateX(100%); } 
+        to { opacity: 1; transform: translateX(0); } 
+    }
+
+    @keyframes fade-out-right { 
+        from { opacity: 1; transform: translateX(0); } 
+        to { opacity: 0; transform: translateX(100%); } 
+    }
+
+    .animate-fade-in-right { 
+        animation: fade-in-right 0.5s ease-out forwards; 
+    }
+
+    .animate-fade-out-right { 
+        animation: fade-out-right 0.5s ease-in forwards; 
+    }
+
+    /* Enhanced Styles */
+    .message-actions {
+        position: absolute;
+        right: -10px;
+        top: 10px;
+        display: flex;
+        gap: 4px;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 4px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .message-wrapper:hover .message-actions {
+        opacity: 1;
+    }
+
+    .action-btn {
+        width: 28px;
+        height: 28px;
+        border: none;
+        background: transparent;
+        color: var(--text-secondary);
+        cursor: pointer;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+        background: var(--accent-color);
+        color: var(--button-text);
+        transform: scale(1.1);
+    }
+
+    .action-btn.liked {
+        color: var(--error-color);
+    }
+
+    .action-btn.saved {
+        color: var(--warning-color);
+    }
+
+    /* Upload Button */
+    .upload-btn {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: transparent;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 50%;
+        transition: all 0.2s ease;
+    }
+
+    .upload-btn:hover {
+        color: var(--accent-color);
+        background: var(--bg-secondary);
+    }
+
+    /* Voice Button */
+    .voice-btn {
+        position: absolute;
+        left: 52px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 36px;
+        height: 36px;
+        border: none;
+        background: transparent;
+        color: var(--text-secondary);
+        cursor: pointer;
+        border-radius: 50%;
+        transition: all 0.2s ease;
+        border: 2px solid transparent;
+    }
+
+    .voice-btn:hover {
+        color: var(--accent-color);
+        border-color: var(--accent-color);
+    }
+
+    .voice-btn.recording {
+        background: var(--error-color);
+        color: white;
+        animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: translateY(-50%) scale(1); }
+        50% { transform: translateY(-50%) scale(1.1); }
+    }
+
+    /* Search Container */
+    .search-container {
+        padding: 0 16px;
+        margin-bottom: 16px;
+    }
+
+    .search-container input {
+        background: var(--input-bg);
+        color: var(--input-text);
+        border-color: var(--input-border);
+        padding-left: 2.5rem;
+    }
+
+    .search-container input:focus {
+        outline: none;
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 2px var(--accent-color);
+    }
+
+    /* Search Results */
+    #searchResults {
+        max-height: 200px;
+        overflow-y: auto;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 8px 0;
+    }
+
+    .search-result-item {
+        padding: 8px 12px;
+        cursor: pointer;
+        border-bottom: 1px solid var(--border-color);
+        transition: background-color 0.2s;
+    }
+
+    .search-result-item:hover {
+        background: var(--bg-primary);
+    }
+
+    .search-result-item:last-child {
+        border-bottom: none;
+    }
+
+    /* File Upload Progress */
+    .upload-progress {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 16px;
+        min-width: 300px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 1000;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 4px;
+        background: var(--border-color);
+        border-radius: 2px;
+        overflow: hidden;
+        margin-top: 8px;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: var(--accent-color);
+        transition: width 0.3s ease;
+    }
+
+    /* Enhanced Message Styling */
+    .message-wrapper {
+        position: relative;
+        padding: 4px 0;
+        margin-bottom: 16px;
+    }
+
+    /* Stats Modal */
+    .modal-overlay {
+        backdrop-filter: blur(4px);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 16px;
+        margin: 16px 0;
+    }
+
+    .stat-card {
+        text-align: center;
+        padding: 16px;
+        background: var(--bg-primary);
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+    }
+
+    .stat-number {
+        font-size: 24px;
+        font-weight: bold;
+        color: var(--accent-color);
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin-top: 4px;
+    }
+
+    /* Enhanced Sidebar */
+    .sidebar-section {
+        margin-bottom: 24px;
+    }
+
+    .sidebar-section-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+        padding: 0 8px;
+    }
+
+    /* Chat Categories */
+    .chat-category {
+        margin-bottom: 16px;
+    }
+
+    .category-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px;
+        cursor: pointer;
+        border-radius: 6px;
+        transition: background-color 0.2s;
+    }
+
+    .category-header:hover {
+        background: var(--sidebar-hover-bg);
+    }
+
+    .category-icon {
+        width: 16px;
+        height: 16px;
+        margin-right: 8px;
+    }
+
+    /* Enhanced Input Area */
+    .input-container-enhanced {
+        position: relative;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 24px;
+        padding: 4px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        transition: all 0.2s ease;
+    }
+
+    .input-container-enhanced:focus-within {
+        border-color: var(--accent-color);
+        box-shadow: 0 2px 12px rgba(0,0,0,0.1), 0 0 0 2px var(--accent-color);
+    }
+
+    .input-enhanced {
+        background: transparent;
+        border: none;
+        outline: none;
+        padding: 12px 100px 12px 100px;
+        font-size: 14px;
+        color: var(--input-text);
+        resize: none;
+        min-height: 20px;
+        max-height: 120px;
+        overflow-y: auto;
+        width: 100%;
+    }
+
+    /* Loading States */
+    .loading-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255,255,255,0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+    }
+
+    .loading-spinner {
+        width: 24px;
+        height: 24px;
+        border: 2px solid var(--border-color);
+        border-top: 2px solid var(--accent-color);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .message-actions {
+            position: static;
+            margin-top: 8px;
+            justify-content: flex-end;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 0;
+            opacity: 1;
+        }
+        
+        .input-enhanced {
+            padding: 12px 60px 12px 40px;
+        }
+
+        .voice-btn {
+            left: 42px;
+        }
+    }
+
+    /* Fullscreen Mode */
+    .fullscreen-mode {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 9999;
+        background: var(--bg-primary);
+    }
+
+    .fullscreen-mode #sidebar {
+        display: none;
+    }
+
+    /* Tooltips */
+    .tooltip {
+        position: relative;
+    }
+
+    .tooltip::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0,0,0,0.8);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s;
+        z-index: 1000;
+    }
+
+    .tooltip:hover::after {
+        opacity: 1;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--bg-secondary);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--border-color);
+        border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--text-secondary);
+    }
+
+    /* Suggestion buttons */
+    .suggestion-button {
+        background-color: transparent;
+        color: var(--text-secondary);
+        border: 1px solid var(--border-color);
+        padding: 0.5rem 1rem;
+        border-radius: 9999px;
+        cursor: pointer;
+        transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    .suggestion-button:hover {
+        background-color: var(--accent-color);
+        color: var(--button-text);
+        border-color: var(--accent-color);
+    }
+
+    .model-button {
+        background-color: transparent;
+        border: 1px solid transparent;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .model-button:hover {
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+    }
+
+    .model-button.active {
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+        box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        border-color: var(--accent-color);
+    }
+
+    html.dark .model-button.active {
+        background-color: var(--bg-primary);
+        box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .prose ul {
+        list-style-type: disc;
+        padding-left: 1.5em;
+    }
+
+    .prose ul li::marker {
+        color: var(--text-secondary);
+    }
+
+    .prose ol {
+        list-style-type: decimal;
+        padding-left: 1.5em;
+    }
+
+    .prose li {
+        margin-top: 0.25em;
+        margin-bottom: 0.25em;
+    }
+
+    .prose ul ul, .prose ol ol {
+        margin-top: 0.5em;
+        margin-bottom: 0.5em;
+    }
+
+    #messageInput:focus, #modelSelector:focus {
+        outline: none;
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 2px var(--accent-color);
+    }
+
+    .suggestion-card {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 1.5rem;
+        padding: 1.5rem;
+        cursor: pointer;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+    }
+
+    .suggestion-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 16px 24px rgba(0,0,0,0.2);
+        border-color: var(--accent-color);
+    }
+
+    .nt-gradient-bg {
+        background-color: var(--button-bg);
+    }
+
+    /* Custom styles for form elements in settings modal */
+    .form-radio {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        border-radius: 50%;
+        width: 1.25rem;
+        height: 1.25rem;
+        border: 2px solid var(--input-border);
+        background-color: var(--input-bg);
+        transition: all 0.2s ease-in-out;
+        position: relative;
+        cursor: pointer;
+    }
+    .form-radio:checked {
+        background-color: var(--button-bg);
+        border-color: var(--button-bg);
+    }
+    .form-radio:checked::after {
+        content: '';
+        display: block;
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+        background-color: var(--button-text);
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    .form-radio:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px var(--accent-color);
+    }
+
+    /* Timeline Styles */
+    .timeline-step {
+        display: flex;
+        align-items: center;
+        margin-bottom: 8px;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+        position: relative; /* Added for pseudo-element positioning */
+    }
+
+    .timeline-step:not(:last-child)::after { /* Use ::after on timeline-step */
+        content: '';
+        position: absolute;
+        background-color: var(--border-color); /* Line color */
+        width: 4px; /* Line thickness */
+        height: 40px; /* From center of current icon to bottom of current step */
+        top: 8px; /* Start from center of icon */
+        left: 10px; /* Align with center of icon */
+        z-index: -1; /* Ensure it's behind the icon and text */
+    }
+
+    .timeline-step.active {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .timeline-icon {
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background-color: var(--border-color);
+        color: var(--text-secondary);
+        margin-right: 12px;
+        flex-shrink: 0;
+    }
+
+    .timeline-icon.loading {
+        animation: spin 1s linear infinite;
+    }
+
+    .timeline-icon.success {
+        background-color: var(--success-color);
+        color: white;
+    }
+
+    .timeline-text {
+        font-size: 0.9rem;
+        color: var(--text-primary);
+    }
+
+    /* --- Custom Table Styles for Packages --- */
+    .prose table {
+        width: 100%;
+        margin-top: 1.5em;
+        margin-bottom: 1.5em;
+        border-radius: 8px;
+        border-spacing: 0;
+        border-collapse: separate; /* Changed for better border control with radius */
+        border: 1px solid var(--border-color);
+        overflow: hidden; /* Keep this for the radius */
+    }
+
+    .prose th, .prose td {
+        padding: 0.75rem 1rem;
+        text-align: left;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .prose th:not(:last-child),
+    .prose td:not(:last-child) {
+        border-right: 1px solid var(--border-color);
+    }
+
+    .prose thead th {
+        background-color: #D7A60C; /* Changed to specific yellow */
+        color: #FFFFFF; /* Set to white for better contrast on yellow */
+        font-weight: 600;
+        border-bottom: 2px solid var(--accent-color);
+    }
+
+    .prose tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .prose tbody tr:nth-child(even) {
+        background-color: var(--bg-primary);
+    }
+
+    .prose tbody tr:hover {
+        background-color: var(--accent-color);
+    }
+
+    /* Dark mode specific adjustments */
+    html.dark .prose tbody tr:nth-child(even) {
+        background-color: var(--bg-secondary);
+    }
+
+    html.dark .prose tbody tr:hover {
+        background-color: var(--accent-color);
+    }
+
+    /* --- Internet Package Card Styles (Added by AI) --- */
+    .package-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .package-card {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        padding: 1.5rem;
+        width: 100%;
+        max-width: 360px;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .package-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .package-card h3 { /* Package Name */
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--button-bg);
+        margin-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 0.75rem;
+    }
+
+    .package-card .price { /* Price */
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+    
+    .package-card .price span {
+        font-size: 1rem;
+        font-weight: 400;
+        color: var(--text-secondary);
+    }
+
+    .package-card .details {
+        margin-top: 1rem;
+        flex-grow: 1;
+    }
+
+    .package-card .detail-item {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .package-card .detail-item .icon {
+        margin-right: 0.75rem;
+        font-size: 1.1rem;
+        width: 20px;
+        text-align: center;
+        color: var(--text-secondary);
+    }
+    
+    .package-card .pros-cons ul {
+        list-style: none;
+        padding-left: 0;
+        margin-top: 0.5rem;
+    }
+
+    .package-card .pros-cons li {
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.25rem;
+        font-size: 0.9rem;
+    }
+    
+    .package-card .pros-cons .icon {
+        margin-right: 0.5rem;
+    }
+
+    .package-card .details-link {
+        display: block;
+        background-color: var(--button-bg);
+        color: var(--button-text);
+        text-align: center;
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        margin-top: 1.5rem;
+        transition: background-color 0.3s ease;
+    }
+
+    .package-card .details-link:hover {
+        background-color: var(--button-hover-bg);
+    }
+    </style>
+        <script>
+        // Theme is handled by the main script at the end of the body.
+    </script>
+</head>
+
+<body style="background-color: var(--bg-primary); color: var(--text-primary);">
+    <div id="app-container" class="relative flex h-screen overflow-hidden group">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-64 relative flex-shrink-0 flex flex-col p-4 space-y-4 absolute inset-y-0 left-0 transform transition-all duration-300 ease-in-out -translate-x-full lg:relative lg:translate-x-0 lg:transform-none z-30">
+            <!-- Logo and Title -->
+            <div class="flex items-center justify-between mb-4 sidebar-header">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-blue-900 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <span class="text-xl font-bold text-white">NT</span>
+                    </div>
+                    <h2 class="text-xl font-bold sidebar-text-label">AI Assistant</h2>
+                </div>
+                <button id="sidebarClose" class="lg:hidden text-gray-400 hover:text-white">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <!-- New Chat Button -->
+            <button id="newChatButton" class="w-full bg-yellow-500/90 hover:bg-yellow-500 text-black font-semibold py-2 px-4 rounded-lg flex items-center justify-center transition-colors">
+                <i class="fas fa-plus"></i>
+                <span class="sidebar-text-label ml-2">New Chat</span>
+            </button>
+
+            <!-- Chat Categories -->
+            <div class="flex-grow overflow-y-auto -mr-2 pr-2 chat-history-container">
+                <div class="chat-category">
+                    <div class="category-header" data-category="recent">
+                        <div class="flex items-center">
+                            <i class="fas fa-clock category-icon"></i>
+                            <span class="sidebar-text-label text-sm font-semibold">Recently Chat</span>
+                        </div>
+                        <i class="fas fa-chevron-down text-xs transition-transform sidebar-text-label"></i>
+                    </div>
+                    <ul id="chatSessionsList" class="space-y-1 mt-2"></ul>
+                </div>
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="border-t pt-4" style="border-color: var(--sidebar-border);">
+                <!-- User Menu -->
+                <div class="relative" id="user-menu-container">
+                    <!-- User Info Button -->
+                    <div id="user-menu-button" class="px-2 cursor-pointer">
+                        <div class="p-3 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                            <div class="flex items-center gap-3 justify-center">
+                                <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center font-bold text-white flex-shrink-0">
+                                    {{ user.username[0] | upper }}
+                                </div>
+                                <div class="sidebar-text-label">
+                                    <div class="font-semibold truncate">{{ user.username }}</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ user.email }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Popup Menu -->
+                    <div id="user-menu-popup" class="hidden absolute bottom-full mb-2 left-4 right-4 rounded-lg shadow-lg overflow-hidden border z-10" style="background-color: var(--sidebar-bg); border-color: var(--sidebar-border);">
+                        <div class="p-2 space-y-1">
+                            <a href="/welcome" class="flex items-center p-2 rounded-md transition-colors hover:bg-gray-200 dark:hover:bg-gray-700">
+                                <i class="fas fa-home w-5 text-center"></i><span class="sidebar-text-label ml-3">Home</span>
+                            </a>
+                            <a href="/profile" class="flex items-center p-2 rounded-md transition-colors hover:bg-gray-200 dark:hover:bg-gray-700">
+                                <i class="fas fa-user-circle w-5 text-center"></i><span class="sidebar-text-label ml-3">Profile</span>
+                            </a>
+                            <button type="button" id="settingsLink" class="flex items-center p-2 rounded-md transition-colors hover:bg-gray-200 dark:hover:bg-gray-700 w-full text-left">
+                                <i class="fas fa-cog w-5 text-center"></i><span class="sidebar-text-label ml-3">Settings</span>
+                            </button>
+                            <form action="/logout" method="post" class="w-full">
+                                <button type="submit" class="w-full flex items-center p-2 rounded-md transition-colors hover:bg-gray-200 dark:hover:bg-gray-700">
+                                    <i class="fas fa-sign-out-alt w-5 text-center"></i><span class="sidebar-text-label ml-3">Logout</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-20 hidden lg:hidden"></div>
+
+        <!-- Main Chat Area -->
+        <main id="main-content" class="flex-1 flex flex-col transition-all duration-300 ease-in-out" style="background-color: var(--bg-secondary);">
+            <!-- Header -->
+            <header class="p-4 border-b flex items-center justify-between shadow-sm" style="background-color: var(--header-bg); border-color: var(--header-border);">
+                <div class="flex items-center space-x-4">
+                    <button id="sidebarToggle" class="hover:text-gray-900 tooltip" data-tooltip="Toggle Sidebar" style="color: var(--text-secondary);">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h1 id="chatTitle" class="text-xl font-semibold truncate" style="color: var(--text-primary);">เลือกแชทเพื่อเริ่มต้น</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- Fullscreen Toggle -->
+                    <button id="fullscreenToggle" class="tooltip text-gray-500 hover:text-gray-700 p-2" data-tooltip="Fullscreen (F11)">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                    
+                    <!-- Theme Toggle -->
+                    <button id="theme-toggle" type="button" class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5 tooltip" data-tooltip="Toggle Theme">
+                        <i class="fas fa-sun" style="display: none;"></i>
+                        <i class="fas fa-moon" style="display: none;"></i>
+                    </button>
+
+
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-4 md:p-6 relative flex">
+                <div id="global-promotion-timeline" class="hidden pr-8 border-r border-gray-300 mr-8">
+                    <!-- Timeline steps will be dynamically added here -->
+                </div>
+                <div id="chatMessages" class="max-w-4xl mx-auto space-y-6 flex-1"></div>
+                <!-- Initial Suggestions for new chats -->
+                <div id="initial-suggestions-container" class="absolute inset-0 flex items-center justify-center message-fade-in">
+                    <div class="text-center max-w-2xl mx-auto">
+                                                <div class="flex justify-center items-center gap-4 mb-6">
+                            <div class="w-16 h-16 bg-blue-900 rounded-xl flex items-center justify-center">
+                                <span class="text-3xl font-bold text-white">NT</span>
+                            </div>
+                            <h2 class="text-3xl font-bold" style="color: var(--text-primary);">AI Assistant</h2>
+                        </div>
+                        <!-- Suggestion Box Section -->
+                        <div class="flex justify-center my-10">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 max-w-5xl w-full px-4" id="initial-suggestions-buttons">
+                            <!-- Buttons will be inserted by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-t" style="background-color: var(--header-bg); border-color: var(--header-border);">
+                <div class="max-w-4xl mx-auto">
+                    <div class="relative">
+                        <button id="voice-input-button" class="absolute left-5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-blue-600 transition-colors">
+                            <i class="fas fa-microphone-alt text-xl"></i>
+                        </button>
+                        <input type="text" id="messageInput" placeholder="สอบถามข้อมูลกับ NT AI Assistant..." class="w-full rounded-full py-3 pl-12 pr-16 shadow-md focus:ring-2 focus:ring-offset-2" style="background-color: var(--input-bg); color: var(--input-text); border: 1px solid var(--input-border);">
+                        <button id="sendButton" class="absolute right-2 top-1/2 -translate-y-1/2 text-white w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 shadow-lg hover:shadow-xl" style="background-color: var(--button-bg); color: var(--button-text);"><i class="fas fa-paper-plane"></i></button>
+                        <button id="stopButton" class="hidden absolute right-2 top-1/2 -translate-y-1/2 bg-red-600 hover:bg-red-700 text-white w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 shadow-lg">
+                            <i class="fas fa-stop"></i>
+                        </button>
+                    </div>
+                    <div class="text-center mt-2 text-xs text-gray-500 italic">
+                        <i class="fas fa-exclamation-triangle mr-1"></i>
+                        ข้อมูลอาจมีการผิดพลาดได้ โปรดตรวจสอบเพื่อความถูกต้อง
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <div id="alert-container" class="hidden fixed bottom-5 right-5 z-50"></div>
+
+        <!-- Overlay and Highlight for Model Selection -->
+        <div id="overlay-highlight" class="fixed inset-0 bg-transparent z-[9998] hidden">
+            <div id="highlight-hole" class="absolute border-2 border-yellow-400 rounded-lg" style="box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.6);"></div>
+        </div>
+
+        <!-- Instructional Tooltip for Model Selection -->
+        <div id="model-instruction-tooltip" class="fixed bg-white dark:bg-gray-800 p-4 rounded-lg shadow-2xl z-[9999] hidden" style="max-width: 280px;">
+            <p class="text-sm text-gray-900 dark:text-gray-100 mb-3">โปรดเลือกโมเดลที่ต้องการใช้งานให้ตรงกับหัวข้อที่ท่านต้องการสอบถาม เพื่อประสิทธิภาพสูงสุดในการตอบคำถาม</p>
+            <button id="close-instruction-tooltip" type="button" class="bg-yellow-500 text-white px-4 py-1.5 rounded-md text-sm w-full">เข้าใจแล้ว</button>
+            <div class="absolute w-0 h-0 border-l-[10px] border-r-[10px] border-b-[10px] border-l-transparent border-r-transparent border-b-white dark:border-b-gray-800" style="top: -10px; left: 50%; transform: translateX(-50%);"></div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+<div id="settingsModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[1000] hidden">
+    <div class="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-xl max-w-md w-full mx-4 relative text-gray-900 dark:text-gray-100">
+        <button class="absolute top-4 right-4 text-2xl focus:outline-none text-gray-500 hover:text-gray-800 dark:hover:text-gray-200" id="closeModalBtn">
+            &times;
+        </button>
+        <h2 class="text-2xl font-bold mb-4 text-blue-700 dark:text-yellow-500">การตั้งค่า</h2>
+        <div class="space-y-6">
+            <!-- Font Size Setting -->
+            <div>
+                <h3 class="text-lg font-semibold mb-2 text-gray-900 dark:text-gray-100">ขนาดตัวอักษร</h3>
+                <div class="flex items-center space-x-4">
+                    <label class="inline-flex items-center cursor-pointer">
+                        <input type="radio" class="form-radio" name="fontSize" value="small">
+                        <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">เล็ก</span>
+                    </label>
+                    <label class="inline-flex items-center cursor-pointer">
+                        <input type="radio" class="form-radio" name="fontSize" value="medium">
+                        <span class="ml-2 text-base text-gray-700 dark:text-gray-300">ปานกลาง</span>
+                    </label>
+                    <label class="inline-flex items-center cursor-pointer">
+                        <input type="radio" class="form-radio" name="fontSize" value="large">
+                        <span class="ml-2 text-lg text-gray-700 dark:text-gray-300">ใหญ่</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Theme Setting -->
+            <div>
+                <h3 class="text-lg font-semibold mb-2 text-gray-900 dark:text-gray-100">ธีม</h3>
+                <div class="flex items-center space-x-4">
+                    <label class="inline-flex items-center cursor-pointer">
+                        <input type="radio" class="form-radio" name="theme" value="light">
+                        <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">สว่าง</span>
+                    </label>
+                    <label class="inline-flex items-center cursor-pointer">
+                        <input type="radio" class="form-radio" name="theme" value="dark">
+                        <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">มืด</span>
+                    </label>
+                    <label class="inline-flex items-center cursor-pointer">
+                        <input type="radio" class="form-radio" name="theme" value="system">
+                        <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">ระบบ</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Profile Modal -->
+<div id="profileModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40 hidden">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-4 relative" style="background: var(--bg-secondary); color: var(--text-primary);">
+    <button id="closeProfileModalBtn" class="absolute top-2 right-2 text-gray-400 hover:text-nt-blue text-2xl">&times;</button>
+    <h1 class="text-2xl font-bold mb-2" style="color: var(--text-primary);">โปรไฟล์ผู้ใช้</h1>
+    <p class="mb-4" style="color: var(--text-secondary);">จัดการการตั้งค่าบัญชีของคุณ</p>
+    <div class="space-y-4 p-4 rounded-lg border mb-4" style="background: var(--bg-primary); border-color: var(--border-color);">
+      <div class="flex items-center">
+        <i class="fas fa-user-circle fa-fw mr-2 text-lg" style="color: var(--accent-color);"></i>
+        <div>
+          <p class="text-xs" style="color: var(--text-secondary);">ชื่อผู้ใช้</p>
+          <p class="text-base font-semibold" style="color: var(--text-primary);">{{ user.username }}</p>
+        </div>
+      </div>
+      <div class="flex items-center">
+        <i class="fas fa-envelope fa-fw mr-2 text-lg" style="color: var(--accent-color);"></i>
+        <div>
+          <p class="text-xs" style="color: var(--text-secondary);">อีเมล</p>
+          <p class="text-base font-semibold" style="color: var(--text-primary);">{{ user.email }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="space-y-4 p-4 rounded-lg border" style="background: var(--bg-primary); border-color: var(--border-color);">
+      <h2 class="text-lg font-semibold mb-2" style="color: var(--text-primary);">ความปลอดภัย</h2>
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-medium" style="color: var(--text-primary);">การยืนยันตัวตน 2 ชั้น</h3>
+          {% if user.is_google_2fa_enabled %}
+            <p class="text-xs" style="color: var(--success-color);">2FA เปิดใช้งานอยู่</p>
+          {% else %}
+            <p class="text-xs" style="color: var(--error-color);">2FA ปิดใช้งานอยู่</p>
+          {% endif %}
+        </div>
+        {% if user.is_google_2fa_enabled %}
+          <form id="disable-2fa-form-modal" action="/2fa/disable" method="post">
+            <button type="button" id="disable-2fa-button-modal" class="px-2 py-1 font-semibold rounded-lg transition-colors text-xs" style="background: var(--error-color); color: var(--button-text);">ปิดใช้งาน 2FA</button>
+          </form>
+        {% else %}
+          <a href="/2fa/setup" class="px-2 py-1 font-semibold rounded-lg transition-colors text-xs" style="background: var(--warning-color); color: var(--button-text);">เปิดใช้งาน 2FA</a>
+        {% endif %}
+      </div>
+      <div class="border-t my-2" style="border-color: var(--border-color);"></div>
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-medium" style="color: var(--text-primary);">เปลี่ยนรหัสผ่าน</h3>
+            <p class="text-xs" style="color: var(--text-secondary);">กรอกรหัสผ่านเดิมและรหัสใหม่เพื่อเปลี่ยนรหัสผ่าน</p>
+          </div>
+          <button id="openProfileChangePasswordForm" class="px-2 py-1 font-semibold rounded-lg transition-colors bg-blue-600 text-white text-xs ml-2">เปลี่ยนรหัสผ่าน</button>
+        </div>
+        <form id="profileChangePasswordForm" action="/change-password" method="post" class="flex flex-col gap-2 mt-2 hidden">
+          <input type="password" name="current_password" placeholder="รหัสผ่านเดิม" required class="px-2 py-1 rounded-lg border text-xs" style="background: var(--input-bg); color: var(--input-text); border-color: var(--input-border);">
+          <input type="password" name="new_password" placeholder="รหัสผ่านใหม่" required class="px-2 py-1 rounded-lg border text-xs" style="background: var(--input-bg); color: var(--input-text); border-color: var(--input-border);">
+          <input type="password" name="confirm_password" placeholder="ยืนยันรหัสผ่านใหม่" required class="px-2 py-1 rounded-lg border text-xs" style="background: var(--input-bg); color: var(--input-text); border-color: var(--input-border);">
+          <button type="submit" class="px-2 py-1 font-semibold rounded-lg transition-colors mt-1 text-xs" style="background: var(--info-color); color: var(--button-text);">บันทึกการเปลี่ยนรหัสผ่าน</button>
+        </form>
+      </div>
+    </div>
+    <div class="text-center mt-4">
+      <form action="/logout" method="post">
+        <button type="submit" class="font-bold hover:underline transition-colors text-xs" style="color: var(--error-color);">ออกจากระบบ</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .tooltip {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+
+.tooltip .tooltip-text {
+  visibility: hidden;
+  width: max-content;
+  max-width: 220px;
+  background-color: #222;            /* สีเข้มกว่าดำ */
+  color: #eee;                      /* สีอ่อนกว่าขาว */
+  text-align: center;
+  border-radius: 8px;               /* โค้งมนมากขึ้น */
+  padding: 6px 12px;
+  position: absolute;
+  z-index: 10;                       /* อยู่ต่ำกว่าปุ่มเล็กน้อย */
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.25s ease-in-out;
+  font-size: 0.9rem;
+  font-weight: 500;
+  pointer-events: none;
+  line-height: 1.3;
+  white-space: normal;
+  word-wrap: break-word;
+}
+
+.tooltip .tooltip-text::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;                    /* ลูกศรอยู่ด้านบนของ tooltip */
+  left: 50%;
+  margin-left: -6px;
+  border-width: 6px;
+  border-style: solid;
+  border-color: transparent transparent #222 transparent;
+
+}
+
+.tooltip:hover .tooltip-text {
+  visibility: visible;
+  opacity: 1;
+}
+
+</style>
+
+    <script>
+        let currentChatSessionId = null;
+        let suggestionAbortController = null;
+        let mainResponseAbortController = null;
+
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+        const newChatButton = document.getElementById('newChatButton');
+        const chatSessionsList = document.getElementById('chatSessionsList');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatTitle = document.getElementById('chatTitle');
+        const messageInput = document.getElementById('messageInput');
+        const modelSelectorContainer = document.getElementById('modelSelectorContainer');
+        const sendButton = document.getElementById('sendButton');
+        const themeToggle = document.getElementById('theme-toggle');
+        const overlayHighlight = document.getElementById('overlay-highlight');
+        const highlightHole = document.getElementById('highlight-hole');
+        const modelInstructionTooltip = document.getElementById('model-instruction-tooltip');
+        const closeInstructionTooltip = document.getElementById('close-instruction-tooltip');
+
+        let selectedModel = '{{ (models.keys() | list)[0] }}';
+
+        function updateActiveModelButton() {
+            document.querySelectorAll('.model-button').forEach(button => {
+                if (button.dataset.model === selectedModel) {
+                    button.classList.add('active');
+                } else {
+                    button.classList.remove('active');
+                }
+            });
+        }
+
+        if (modelSelectorContainer) {
+            modelSelectorContainer.addEventListener('click', (e) => {
+                const button = e.target.closest('.model-button');
+                if (button && button.dataset.model !== selectedModel) {
+                    selectedModel = button.dataset.model;
+                    updateActiveModelButton();
+                    showAlert(`Switched to ${button.textContent.trim()} model`, 'info');
+                    // Re-render suggestions for the new model if in a new chat
+                    if (chatMessages.children.length === 0) {
+                        renderInitialSuggestions(selectedModel);
+                    }
+                }
+            });
+        }
+
+        // --- Alert Logic ---
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alert-container');
+            const alertColors = { success: { bg: 'bg-green-500', icon: 'fa-check-circle' }, error: { bg: 'bg-red-500', icon: 'fa-exclamation-circle' }, warning: { bg: 'bg-yellow-500', icon: 'fa-exclamation-triangle' }, info: { bg: 'bg-blue-500', icon: 'fa-info-circle' } };
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `flex items-center p-4 mb-4 text-white ${alertColors[type].bg} rounded-lg shadow-lg animate-fade-in-right`;
+            alertDiv.innerHTML = `<i class="fas ${alertColors[type].icon} mr-3"></i><span>${message}</span>`;
+            alertContainer.appendChild(alertDiv);
+            alertContainer.classList.remove('hidden');
+            setTimeout(() => {
+                alertDiv.classList.add('animate-fade-out-right');
+                setTimeout(() => { alertDiv.remove(); if (alertContainer.childElementCount === 0) alertContainer.classList.add('hidden'); }, 500);
+            }, 5000);
+        }
+
+        // --- Sidebar Logic ---
+        function handleSidebarToggle() {
+            const appContainer = document.getElementById('app-container');
+            const icon = sidebarToggle.querySelector('i');
+
+            if (window.innerWidth < 1024) {
+                // Mobile behavior: slide in/out from edge
+                sidebar.classList.toggle('-translate-x-full');
+                sidebarOverlay.classList.toggle('hidden');
+                appContainer.classList.remove('sidebar-collapsed');
+            } else {
+                // Desktop behavior: toggle collapsed class
+                appContainer.classList.toggle('sidebar-collapsed');
+            }
+
+            // Animate icon based on collapsed state on desktop
+            const isCollapsed = appContainer.classList.contains('sidebar-collapsed');
+            if (isCollapsed) {
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+        sidebarToggle.addEventListener('click', handleSidebarToggle);
+        sidebarClose.addEventListener('click', () => { sidebar.classList.add('-translate-x-full'); sidebarOverlay.classList.add('hidden'); });
+        sidebarOverlay.addEventListener('click', () => { sidebar.classList.add('-translate-x-full'); sidebarOverlay.classList.add('hidden'); });
+
+        // --- Initial Suggestions Logic ---
+        async function renderInitialSuggestions(modelKey) {
+            const container = document.getElementById('initial-suggestions-container');
+            const buttonWrapper = document.getElementById('initial-suggestions-buttons');
+            if (!container || !buttonWrapper) return;
+
+            buttonWrapper.innerHTML = ''; // Clear previous
+
+            try {
+                const response = await fetch(`/initial_suggestions/${modelKey}`);
+                if (!response.ok) throw new Error('Failed to load suggestions');
+                const questions = await response.json();
+
+                questions.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'suggestion-card p-6 rounded-2xl cursor-pointer shadow hover:shadow-lg transition';
+                    card.onclick = () => { messageInput.value = item.prompt; sendMessage(); };
+                    card.innerHTML = `
+                        <div class="w-12 h-12 nt-gradient-bg rounded-full flex items-center justify-center mx-auto mb-4 ">
+                            <i class="${item.icon} text-white"></i>
+                        </div>
+                        <h3 class="font-semibold text-center ml-6 mr-6 mb-2" style="color: var(--text-primary);">${item.title}</h3>
+                        <p class="text-sm text-center" style="color: var(--text-secondary);">${item.desc}</p>
+                    `;
+                    buttonWrapper.appendChild(card);
+                });
+
+                container.classList.remove('hidden');
+            } catch (error) {
+                console.error('Error fetching initial suggestions:', error);
+                showAlert('Could not load suggestions.', 'error');
+                container.classList.add('hidden');
+            }
+        }
+
+
+        // --- Core Chat Functions ---
+        function clearChatMessages() {
+            chatMessages.innerHTML = '';
+            document.getElementById('initial-suggestions-container').classList.add('hidden');
+        }
+
+        function setActiveSession(sessionId) {
+            document.querySelectorAll('#chatSessionsList li').forEach(item => item.classList.remove('active-session'));
+            const activeItem = document.querySelector(`#chatSessionsList [data-session-id="${sessionId}"]`);
+            if (activeItem) { activeItem.classList.add('active-session'); chatTitle.textContent = activeItem.querySelector('span').textContent; }
+        }
+
+        async function loadChatMessages(sessionId) {
+            clearChatMessages();
+            currentChatSessionId = sessionId;
+            setActiveSession(sessionId);
+            if (window.innerWidth < 1024) { sidebar.classList.add('-translate-x-full'); sidebarOverlay.classList.add('hidden'); }
+            try {
+                const response = await fetch(`/chat/sessions/${sessionId}/messages`);
+                if (!response.ok) throw new Error('Failed to load messages');
+                const messages = await response.json();
+                if (messages.length === 0) {
+                    renderInitialSuggestions(selectedModel);
+                } else {
+                    messages.forEach(msg => addMessage(msg.content, msg.sender, false));
+                }
+            } catch (error) {
+                console.error('Error loading messages:', error);
+                addMessage('เกิดข้อผิดพลาดในการโหลดข้อความ', 'bot', false);
+            }
+        }
+
+        async function loadChatSessions() {
+            try {
+                const response = await fetch('/chat/sessions');
+                if (!response.ok) throw new Error('Failed to fetch sessions');
+                const sessions = await response.json();
+                chatSessionsList.innerHTML = '';
+                if (sessions.length > 0) {
+                    sessions.forEach(session => {
+                        const listItem = document.createElement('li');
+                        listItem.className = 'flex justify-between items-center text-gray-300 hover:bg-slate-700/70 p-2 rounded-md cursor-pointer group transition-colors';
+                        listItem.dataset.sessionId = session.id;
+                        listItem.onclick = () => loadChatMessages(session.id);
+                        listItem.innerHTML = `<span class="truncate">${session.title || `Chat ${session.id}`}</span><div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity"><button class="text-gray-400 hover:text-nt-orange"><i class="fas fa-pencil-alt fa-fw"></i></button><button class="text-gray-400 hover:text-red-500"><i class="fas fa-trash fa-fw"></i></button></div>`;
+                        listItem.querySelector('.fa-pencil-alt').parentElement.onclick = (e) => { e.stopPropagation(); renameChatSession(session.id, listItem.querySelector('span').textContent); };
+                        listItem.querySelector('.fa-trash').parentElement.onclick = (e) => { e.stopPropagation(); deleteChatSession(session.id); };
+                        chatSessionsList.appendChild(listItem);
+                    });
+                    if (currentChatSessionId === null || !sessions.some(s => s.id === currentChatSessionId)) {
+                        loadChatMessages(sessions[0].id);
+                    } else {
+                        setActiveSession(currentChatSessionId);
+                    }
+                } else {
+                    startNewChat();
+                }
+            } catch (error) {
+                console.error('Error loading chat sessions:', error);
+            }
+        }
+ 
+        async function startNewChat() {
+            try {
+                const response = await fetch('/chat/sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: "New Chat" }) });
+                if (!response.ok) throw new Error('Failed to create session');
+                const newSession = await response.json();
+                currentChatSessionId = null;
+                await loadChatSessions();
+                showAlert('New chat created!', 'success');
+            } catch (error) {
+                console.error('Error creating new chat session:', error);
+                showAlert('Failed to create new chat.', 'error');
+            }
+        }
+
+        newChatButton.addEventListener('click', startNewChat);
+
+        async function renameChatSession(sessionId, currentTitle) {
+            const newTitle = prompt('ป้อนชื่อใหม่สำหรับแชทนี้:', currentTitle);
+            if (!newTitle || newTitle.trim() === '') return;
+            try {
+                await fetch(`/chat/sessions/${sessionId}/rename`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ new_title: newTitle.trim() }) });
+                loadChatSessions();
+                showAlert('Chat renamed successfully!', 'success');
+            } catch (error) { console.error('Error renaming chat session:', error); showAlert('Failed to rename chat.', 'error'); }
+        }
+
+        async function deleteChatSession(sessionId) {
+            if (confirm('คุณแน่ใจหรือไม่ว่าต้องการลบแชทนี้?')) {
+                try {
+                    await fetch(`/chat/sessions/${sessionId}`, { method: 'DELETE' });
+                    if (currentChatSessionId === sessionId) { currentChatSessionId = null; clearChatMessages(); chatTitle.textContent = 'เลือกแชทเพื่อเริ่มต้น'; }
+                    loadChatSessions();
+                    showAlert('Chat deleted successfully!', 'success');
+                } catch (error) { console.error('Error deleting chat session:', error); showAlert('Failed to delete chat.', 'error'); }
+            }
+        }
+
+        // --- Message Handling ---
+        // This is crucial for the regenerate function.
+let lastSentUserMessage = ''; // Initialized to an empty string
+let isRegenerating = false; // Initialized to an close
+// Initial load of chat sessions #แชท
+function addMessage(content, sender, stream = false) {
+    const messageWrapper = document.createElement('div');
+    messageWrapper.className = 'message-fade-in flex items-start gap-3';
+    let returnElement;
+
+if (sender === 'user') {
+    messageWrapper.classList.add('justify-end');
+    messageWrapper.innerHTML = `
+        <div class="flex flex-col items-end">
+            <div class="left-2 p-3 rounded-xl rounded-br-lg shadow-md max-w-xl prose prose-sm prose-invert"
+                style="background-color: var(--chat-bg-user); color: var(--chat-text-user);" contenteditable="false">
+                ${marked.parse(content)}
+            </div>
+            <div class="mt-2 flex gap-2">
+                <span class="tooltip">
+                    <button onclick="copyToClipboardFromElement(this.closest('.flex.flex-col').querySelector('.prose'))"
+                        class="w-fit text-gray-500 hover:text-blue-600 transition" aria-label="คัดลอกข้อความ">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M16 3H8a2 2 0 00-2 2v12m2 4h8a2 2 0 002-2V7a2 2 0 00-2-2H8a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </button>
+                    <span class="tooltip-text">คัดลอกข้อความ</span>
+                </span>
+            </div>
+        </div>
+        <div class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-bold flex-shrink-0 ml-2">คุณ</div>
+    `;
+
+    //Ai message content
+    returnElement = messageWrapper;
+        } else {
+        messageWrapper.innerHTML = `
+        <div class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-bold flex-shrink-0 mr-2">AI</div>
+        <div class="flex flex-col">
+            <!-- Timeline Container -->
+            <div id="promotion-timeline" class="hidden mb-2">
+                <!-- Steps will be dynamically added here -->
+            </div>
+            <div class="ai-message-content max-w-4xl relative">
+                <div class="message-text-content prose prose-sm dark:prose-invert" style="color: var(--chat-text-bot);"></div>
+                
+                <div class="p-3 message-actions-container" style="${stream ? 'display: none;' : ''}">
+                    <div class="flex gap-4">
+                        <span class="tooltip">
+                            <button onclick="copyToClipboardFromElement(this.closest('.flex.flex-col').querySelector('.message-text-content'))"
+                                class="w-fit text-gray-500 hover:text-blue-600 transition" aria-label="คัดลอกข้อความ">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                        d="M16 3H8a2 2 0 00-2 2v12m2 4h8a2 2 0 002-2V7a2 2 0 00-2-2H8a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                            </button>
+                            <span class="tooltip-text">คัดลอกข้อความ</span>
+                        </span>
+
+                        <span class="tooltip">
+                            <button onclick="rateResponse('good')"
+                                class="w-fit text-gray-500 hover:text-green-600 transition" aria-label="ถูกใจคำตอบนี้">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" 
+                                    viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M2 21h4V9H2v12z"/>
+                                    <path d="M23 10c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32a1 1 0 00-.29-.7L14.17 2 7.59 8.59C7.22 8.95 7 9.45 7 10v9c0 1.1.9 2 2 2h7c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-1z"/>
+                                </svg>
+                            </button>
+                            <span class="tooltip-text">ถูกใจคำตอบนี้</span>
+                        </span>
+
+                        <span class="tooltip">
+                            <button onclick="rateResponse('bad')"
+                                class="w-fit text-gray-500 hover:text-red-600 transition" aria-label="ไม่ตรงใจ">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5"
+                                    viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                    <g transform="rotate(180 12 12)">
+                                        <path d="M2 21h4V9H2v12z"/>
+                                        <path d="M23 10c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32a1 1 0 00-.29-.7L14.17 2 7.59 8.59C7.22 8.95 7 9.45 7 10v9c0 1.1.9 2 2 2h7c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-1z"/>
+                                    </g>
+                                </svg>
+                            </button>
+                            <span class="tooltip-text">ไม่ตรงใจ</span>
+                        </span>
+                        
+                        <!-- Read Aloud Button -->
+                        <span class="tooltip">
+                        <button onclick="readAloud(this.closest('.flex.flex-col').querySelector('.message-text-content').innerText)"
+                                class="w-fit text-gray-500 hover:text-purple-600 transition" aria-label="อ่านออกเสียง">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5"
+                                viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                            <!-- ลำโพง -->
+                            <path d="M4 10v4h4l5 6V3L8 8H4z" />
+                            <!-- คลื่นเสียง -->
+                            <path d="M17 8c1 1.5 1 4 0 6" />
+                            <path d="M20 6c2 2.5 2 7 0 10" />
+                            </svg>
+                        </button>
+                        <span class="tooltip-text">อ่านออกเสียง</span>
+                        </span>
+
+                        <span class="tooltip">
+                            <button onclick="regenerateLastMessage(this)"
+                                class="w-fit text-gray-500 hover:text-green-600 transition" aria-label="สร้างคำตอบใหม่"
+                                data-original-html='<svg xmlns="http://www.w3.org/2000/svg" class="w-2 h-2"" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004 13.582V12m0 0l3.052 3.052M4 12l3.052-3.052M7 13h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v4a2 2 0 002 2z" /></svg>'>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M23 4v6h-6" />
+                                <path d="M20.49 15a9 9 0 1 1-1.41-9.13" />
+                                </svg>
+                            </button>
+                            <span class="tooltip-text">สร้างคำตอบใหม่</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="message-suggestions-container mt-3 border-t pt-3 flex flex-wrap gap-2" style="border-color: var(--border-color);"></div>
+            </div>
+        `;
+    
+        const textContentDiv = messageWrapper.querySelector('.message-text-content');
+        const suggestionsContainer = messageWrapper.querySelector('.message-suggestions-container');
+        suggestionsContainer.style.display = 'none';
+        if (stream) {
+            textContentDiv.innerHTML = ''; // Clear content, timeline handles loading
+        } else {
+            textContentDiv.innerHTML = marked.parse(content);
+        }
+        returnElement = messageWrapper;
+    }
+
+    chatMessages.appendChild(messageWrapper);
+    chatMessages.parentElement.scrollTop = chatMessages.parentElement.scrollHeight;
+    return returnElement;
+}
+
+// Copy to Clipboard Function
+function copyToClipboard(text) {
+    if (!text) {
+        showAlert('ไม่มีข้อความให้คัดลอก', 'warning');
+        return;
+    }
+    navigator.clipboard.writeText(text).then(() => {
+        showAlert('คัดลอกข้อความแล้ว', 'success');
+    }).catch((err) => {
+        console.error('Failed to copy text: ', err);
+        showAlert('ไม่สามารถคัดลอกได้', 'error');
+    });
+}
+
+// Adjusted copyToClipboardFromElement to pass the element directly
+function copyToClipboardFromElement(element) {
+    if (!element) {
+        showAlert('ไม่พบข้อความที่จะคัดลอก', 'error');
+        return;
+    }
+    const textToCopy = element.textContent;
+    copyToClipboard(textToCopy);
+}
+
+
+function updatePromotionTimeline(timelineContainer, step, status, text) {
+    let stepElement = timelineContainer.querySelector(`#timeline-step-${step}`);
+    if (!stepElement) {
+        stepElement = document.createElement('div');
+        stepElement.id = `timeline-step-${step}`;
+        stepElement.className = 'timeline-step';
+        stepElement.innerHTML = `
+            <div class="timeline-icon"></div>
+            <div class="timeline-text"></div>
+        `;
+        timelineContainer.appendChild(stepElement);
+    }
+
+    const iconDiv = stepElement.querySelector('.timeline-icon');
+    const textDiv = stepElement.querySelector('.timeline-text');
+
+    // Reset classes
+    iconDiv.classList.remove('loading', 'success');
+    iconDiv.innerHTML = ''; // Clear previous icon
+
+    textDiv.textContent = text;
+
+    if (status === 'loading') {
+        iconDiv.classList.add('loading');
+        iconDiv.innerHTML = '<i class="fas fa-sync-alt"></i>'; // Spinner icon
+    } else if (status === 'success') {
+        iconDiv.classList.add('success');
+        iconDiv.innerHTML = '<i class="fas fa-check"></i>'; // Checkmark icon
+    } else if (status === 'search') { // For the search step
+        iconDiv.innerHTML = '<i class="fas fa-search"></i>'; // Search icon
+    }
+
+    // Animate step in
+    setTimeout(() => {
+        stepElement.classList.add('active');
+    }, 50 * step); // Small delay for staggered animation
+}
+
+        async function sendMessage() {
+    document.querySelectorAll('.message-suggestions-container').forEach(container => {
+        container.innerHTML = '';
+        container.style.display = 'none';
+    });
+    const message = messageInput.value.trim();
+    if (!message || !currentChatSessionId) return;
+
+    if (suggestionAbortController) {
+        suggestionAbortController.abort();
+    }
+    suggestionAbortController = new AbortController();
+    mainResponseAbortController = new AbortController();
+
+    sendButton.classList.add('hidden');
+    stopButton.classList.remove('hidden');
+
+    lastSentUserMessage = message;
+
+    document.getElementById('initial-suggestions-container').classList.add('hidden');
+
+    addMessage(message, 'user');
+    messageInput.value = '';
+    // messageInput.disabled = true;
+    sendButton.disabled = true;
+
+    const botMessageWrapper = addMessage('', 'bot', true);
+    const botMessageDiv = botMessageWrapper.querySelector('.message-text-content');
+    const timelineContainer = botMessageWrapper.querySelector('#promotion-timeline');
+
+    // Show timeline and start first step
+    timelineContainer.classList.remove('hidden');
+    updatePromotionTimeline(timelineContainer, 1, 'loading', 'กำลังรับคำถาม...');
+
+    try {
+        // Simulate a short delay for "receiving question"
+        await new Promise(resolve => setTimeout(resolve, 800));
+        updatePromotionTimeline(timelineContainer, 1, 'success', 'รับคำถามเรียบร้อยแล้ว!');
+
+        // Start second step (searching) - it will remain loading until first chunk of response
+        updatePromotionTimeline(timelineContainer, 2, 'loading', 'กำลังประมวลผลคำถาม');
+        
+        const response = await fetch("/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                question: message,
+                session_id: currentChatSessionId,
+                model: selectedModel
+            }),
+            signal: mainResponseAbortController.signal
+        });
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let fullResponse = '';
+        let isFirstChunk = true;
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            if (isFirstChunk) {
+                // First chunk received, update timeline steps
+                updatePromotionTimeline(timelineContainer, 2, 'success', 'คำตอบเสร็จสิ้น!');
+                updatePromotionTimeline(timelineContainer, 3, 'loading', 'กำลังจัดเตรียมข้อมูล...');
+                await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate delay for data preparation
+                updatePromotionTimeline(timelineContainer, 3, 'success', 'ได้คำตอบที่ดีที่สุดสำหรับคุณแล้ว!');
+
+                botMessageDiv.innerHTML = ''; // Clear initial loading state if any
+                isFirstChunk = false;
+            }
+            const chunkText = decoder.decode(value, { stream: true });
+            fullResponse += chunkText;
+            botMessageDiv.innerHTML = marked.parse(fullResponse);
+            chatMessages.parentElement.scrollTop = chatMessages.parentElement.scrollHeight;
+        }
+        // Final update after streaming is complete
+        botMessageDiv.innerHTML = marked.parse(fullResponse);
+        chatMessages.parentElement.scrollTop = chatMessages.parentElement.scrollHeight;
+        
+        // Show action buttons now that the response is complete
+        const actionsContainer = botMessageWrapper.querySelector('.message-actions-container');
+        if (actionsContainer) {
+            actionsContainer.style.display = 'block';
+        }
+
+        fetchSuggestions(botMessageWrapper, suggestionAbortController.signal);
+
+        // Hide timeline after content is fully displayed
+        timelineContainer.classList.add('hidden');
+
+    } catch (error) {
+        if (error.name === 'AbortError') {
+            botMessageDiv.innerHTML += '<p class="text-sm text-yellow-500 mt-2"><em>การสร้างคำตอบถูกยกเลิก</em></p>';
+        } else {
+            botMessageDiv.innerHTML = `<p class="text-red-500">ขออภัย, เกิดข้อผิดพลาด: ${error.message}</p>`;
+            console.error('Streaming Error:', error);
+            showAlert('An error occurred while sending the message.', 'error');
+        }
+        timelineContainer.classList.add('hidden'); // Hide timeline on error
+    } finally {
+        sendButton.classList.remove('hidden');
+        stopButton.classList.add('hidden');
+        mainResponseAbortController = null; // Clean up controller
+
+        // messageInput.disabled = false;
+        sendButton.disabled = false;
+        messageInput.focus();
+    }
+}
+
+
+        // New function to regenerate the last response
+        async function regenerateLastMessage(retryButton) {
+            document.querySelectorAll('.message-suggestions-container').forEach(container => {
+                container.innerHTML = '';
+                container.style.display = 'none';
+            });
+            if (isRegenerating) return; // 🚫 ป้องกันการกดซ้ำ
+            if (!lastSentUserMessage || !currentChatSessionId) {
+                showAlert('ไม่สามารถทำซ้ำได้: ไม่มีข้อความล่าสุดหรือเซสชัน', 'warning');
+                return;
+            }
+
+            if (suggestionAbortController) {
+                suggestionAbortController.abort();
+            }
+            suggestionAbortController = new AbortController();
+            mainResponseAbortController = new AbortController();
+
+            sendButton.classList.add('hidden');
+            stopButton.classList.remove('hidden');
+
+            isRegenerating = true; // 🔒 ล็อกการกดซ้ำ
+
+            retryButton.disabled = true;
+            retryButton.classList.add('opacity-50', 'cursor-not-allowed');
+            retryButton.innerHTML = `<i class="fas fa-spinner fa-spin"></i>`;
+
+            showAlert('กำลังสร้างคำตอบใหม่...', 'info');
+
+            addMessage(lastSentUserMessage, 'user');
+            const newBotMessageWrapper = addMessage('', 'bot', true);
+            const newBotMessageDiv = newBotMessageWrapper.querySelector('.message-text-content');
+            const timelineContainer = newBotMessageWrapper.querySelector('#promotion-timeline');
+
+            // Show timeline and start first step
+            timelineContainer.classList.remove('hidden');
+            updatePromotionTimeline(timelineContainer, 1, 'loading', 'กำลังรับคำถาม...');
+
+            try {
+                // Simulate a short delay for "receiving question"
+                await new Promise(resolve => setTimeout(resolve, 800));
+                updatePromotionTimeline(timelineContainer, 1, 'success', 'รับคำถามเรียบร้อยแล้ว!');
+
+                // Start second step (searching) - it will remain loading until first chunk of response
+                updatePromotionTimeline(timelineContainer, 2, 'loading', 'กำลังประมวลผลคำถาม');
+                
+                const response = await fetch("/ask", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        question: lastSentUserMessage,
+                        session_id: currentChatSessionId,
+                        model: selectedModel
+                    }),
+                    signal: mainResponseAbortController.signal
+                });
+
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let fullResponse = '';
+                let isFirstChunk = true;
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    if (isFirstChunk) {
+                        // First chunk received, update timeline steps
+                        updatePromotionTimeline(timelineContainer, 2, 'success', 'ค้นหาโปรโมชั่นเสร็จสิ้น!');
+                        updatePromotionTimeline(timelineContainer, 3, 'loading', 'กำลังจัดเตรียมข้อมูล...');
+                        await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate delay for data preparation
+                        updatePromotionTimeline(timelineContainer, 3, 'success', 'ได้คำตอบที่ดีที่สุดสำหรับคุณแล้ว!');
+
+                        newBotMessageDiv.innerHTML = ''; // Clear initial loading state if any
+                        isFirstChunk = false;
+                    }
+                    const chunkText = decoder.decode(value, { stream: true });
+                    fullResponse += chunkText;
+                    newBotMessageDiv.innerHTML = marked.parse(fullResponse);
+                    chatMessages.parentElement.scrollTop = chatMessages.parentElement.scrollHeight;
+                }
+
+                newBotMessageDiv.innerHTML = marked.parse(fullResponse);
+                chatMessages.parentElement.scrollTop = chatMessages.parentElement.scrollHeight;
+
+                // Show action buttons now that the response is complete
+                const actionsContainer = newBotMessageWrapper.querySelector('.message-actions-container');
+                if (actionsContainer) {
+                    actionsContainer.style.display = 'block';
+                }
+
+                fetchSuggestions(newBotMessageWrapper, suggestionAbortController.signal);
+
+                showAlert('สร้างคำตอบใหม่สำเร็จ!', 'success');
+                timelineContainer.classList.add('hidden'); // Hide timeline after content is fully displayed
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    newBotMessageDiv.innerHTML += '<p class="text-sm text-yellow-500 mt-2"><em>การสร้างคำตอบถูกยกเลิก</em></p>';
+                } else {
+                    newBotMessageDiv.innerHTML = `<p class="text-red-500">ขออภัย, เกิดข้อผิดพลาดในการสร้างคำตอบใหม่: ${error.message}</p>`;
+                    console.error('Regenerate Error:', error);
+                    showAlert('เกิดข้อผิดพลาดในการสร้างคำตอบใหม่', 'error');
+                }
+                timelineContainer.classList.add('hidden'); // Hide timeline on error
+            } finally {
+                sendButton.classList.remove('hidden');
+                stopButton.classList.add('hidden');
+                mainResponseAbortController = null;
+
+                isRegenerating = false; // ✅ ปลดล็อก
+                retryButton.disabled = false;
+                retryButton.classList.remove('opacity-50', 'cursor-not-allowed');
+                retryButton.innerHTML = `
+                            <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M23 4v6h-6" />
+                            <path d="M20.49 15a9 9 0 1 1-1.41-9.13" />
+                            </svg> `;
+            }
+        }
+
+        async function fetchSuggestions(messageWrapper, signal) {
+            if (!currentChatSessionId) return;
+            try {
+                const response = await fetch("/get_suggestions", { 
+                    method: "POST", 
+                    headers: { "Content-Type": "application/json" }, 
+                    body: JSON.stringify({ session_id: currentChatSessionId, model: selectedModel }),
+                    signal: signal
+                });
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const suggestions = await response.json();
+                renderSuggestions(suggestions, messageWrapper);
+            } catch (error) { 
+                if (error.name === 'AbortError') {
+                    console.log('Previous suggestion fetch aborted.');
+                } else {
+                    console.error('Error fetching suggestions:', error); 
+                }
+            } 
+        }
+
+        // Renders the fetched suggestions as clickable buttons within the bot's message.
+        function renderSuggestions(suggestions, messageWrapper) {
+            const suggestionsContainer = messageWrapper.querySelector('.message-suggestions-container');
+            if (!suggestionsContainer) return;
+            suggestionsContainer.innerHTML = '';
+            if (suggestions && Array.isArray(suggestions) && suggestions.length > 0) {
+                suggestionsContainer.style.display = 'flex';
+                suggestions.forEach(suggestion => {
+                    const button = document.createElement('button');
+                    button.className = 'text-sm border rounded-full px-3 py-1.5 transition-colors hover:bg-yellow-500 hover:text-white dark:hover:bg-yellow-600 dark:hover:text-white shadow-sm';
+                    button.style.borderColor = 'var(--border-color)';
+                    button.style.color = 'var(--text-secondary)';
+                    button.textContent = suggestion;
+                    button.addEventListener('click', () => { sendMessageFromSuggestion(suggestion); });
+                    suggestionsContainer.appendChild(button);
+                });
+                chatMessages.parentElement.scrollTop = chatMessages.parentElement.scrollHeight;
+            } else {
+                suggestionsContainer.style.display = 'none';
+            }
+        }
+
+        async function sendMessageFromSuggestion(suggestionText) {
+            messageInput.value = suggestionText;
+            await sendMessage();
+        }
+
+        sendButton.addEventListener('click', sendMessage);
+        stopButton.addEventListener('click', () => { if (mainResponseAbortController) { mainResponseAbortController.abort(); } });
+        messageInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !sendButton.disabled) { e.preventDefault(); sendMessage(); } });
+
+        closeInstructionTooltip.addEventListener('click', () => {
+            overlayHighlight.classList.add('hidden');
+            modelInstructionTooltip.classList.add('hidden');
+        });
+
+        function showModelInstruction() {
+            const targetElement = document.getElementById('modelSelectorContainer');
+            if (!targetElement) return;
+
+            const rect = targetElement.getBoundingClientRect();
+
+            // Position the highlight hole
+            highlightHole.style.top = `${rect.top}px`;
+            highlightHole.style.left = `${rect.left}px`;
+            highlightHole.style.width = `${rect.width}px`;
+            highlightHole.style.height = `${rect.height}px`;
+
+            // Position the tooltip (e.g., below and slightly to the left of the target)
+            modelInstructionTooltip.style.top = `${rect.bottom + 15}px`; // 15px below the target
+            modelInstructionTooltip.style.left = `${rect.left}px`;
+            modelInstructionTooltip.style.transform = `translateX(calc(-50% + ${rect.width / 2}px))`; // Center relative to target
+
+            overlayHighlight.classList.remove('hidden');
+            modelInstructionTooltip.classList.remove('hidden');
+        }
+
+        window.addEventListener('resize', () => {
+            if (!overlayHighlight.classList.contains('hidden')) {
+                showModelInstruction();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Settings Modal, Theme, and Font Size Logic ---
+            const settingsModal = document.getElementById('settingsModal');
+            const settingsLink = document.getElementById('settingsLink');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const themeRadios = document.querySelectorAll('input[name="theme"]');
+            const fontSizeRadios = document.querySelectorAll('input[name="fontSize"]');
+            const chatContainer = document.getElementById('chatMessages');
+            const mainThemeToggle = document.getElementById('theme-toggle');
+            const sunIcon = mainThemeToggle.querySelector('.fa-sun');
+            const moonIcon = mainThemeToggle.querySelector('.fa-moon');
+
+            // Modal Visibility
+            if (settingsLink) {
+                settingsLink.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    settingsModal.classList.remove('hidden');
+                    settingsModal.style.display = 'flex';
+                });
+            }
+            if (closeModalBtn) {
+                closeModalBtn.addEventListener('click', () => {
+                    settingsModal.style.display = 'none';
+                });
+            }
+            if (settingsModal) {
+                settingsModal.addEventListener('click', (event) => {
+                    if (event.target === settingsModal) {
+                        settingsModal.style.display = 'none';
+                    }
+                });
+            }
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && settingsModal.style.display !== 'none') {
+                    settingsModal.style.display = 'none';
+                }
+            });
+
+            // Font Size
+            function applyFontSize(size) {
+                if (!chatContainer) return;
+                chatContainer.classList.remove('text-sm', 'text-base', 'text-lg');
+                let sizeClass = 'text-base';
+                if (size === 'small') sizeClass = 'text-sm';
+                if (size === 'large') sizeClass = 'text-lg';
+                chatContainer.classList.add(sizeClass);
+            }
+
+            function initFontSize() {
+                const savedSize = localStorage.getItem('fontSize') || 'medium';
+                applyFontSize(savedSize);
+                const currentRadio = document.querySelector(`input[name="fontSize"][value="${savedSize}"]`);
+                if (currentRadio) currentRadio.checked = true;
+
+                fontSizeRadios.forEach(radio => {
+                    radio.addEventListener('change', (e) => {
+                        const newSize = e.target.value;
+                        localStorage.setItem('fontSize', newSize);
+                        applyFontSize(newSize);
+                    });
+                });
+            }
+
+            // Theme
+            function applyTheme(theme) {
+                if (theme === 'system') {
+                    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                        document.documentElement.classList.add('dark');
+                    } else {
+                        document.documentElement.classList.remove('dark');
+                    }
+                } else if (theme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                } else { // light
+                    document.documentElement.classList.remove('dark');
+                }
+                // Update icon visibility
+                const isDark = document.documentElement.classList.contains('dark');
+                sunIcon.style.display = isDark ? 'none' : 'inline-block';
+                moonIcon.style.display = isDark ? 'inline-block' : 'none';
+            }
+
+            function initTheme() {
+                const savedTheme = localStorage.getItem('theme') || 'system';
+                applyTheme(savedTheme);
+                const currentRadio = document.querySelector(`input[name="theme"][value="${savedTheme}"]`);
+                if (currentRadio) currentRadio.checked = true;
+
+                themeRadios.forEach(radio => {
+                    radio.addEventListener('change', (e) => {
+                        const newTheme = e.target.value;
+                        localStorage.setItem('theme', newTheme);
+                        applyTheme(newTheme);
+                    });
+                });
+
+                mainThemeToggle.addEventListener('click', () => {
+                    const isDark = document.documentElement.classList.contains('dark');
+                    const newTheme = isDark ? 'light' : 'dark';
+                    localStorage.setItem('theme', newTheme);
+                    applyTheme(newTheme);
+                    const newRadio = document.querySelector(`input[name="theme"][value="${newTheme}"]`);
+                    if (newRadio) newRadio.checked = true;
+                });
+
+                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                    const currentTheme = localStorage.getItem('theme') || 'system';
+                    if (currentTheme === 'system') {
+                        applyTheme('system');
+                    }
+                });
+            }
+
+            initFontSize();
+            initTheme();
+
+            // --- Original DOMContentLoaded logic ---
+            loadChatSessions();
+            messageInput.focus();
+            updateActiveModelButton();
+            showModelInstruction(); // Show instruction on load
+        });
+
+        // --- Fullscreen Toggle ---
+        const fullscreenToggle = document.getElementById("fullscreenToggle");
+        fullscreenToggle?.addEventListener("click", () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.error(`Failed to enable fullscreen: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        });
+
+// --- Collapse / Expand Chat Categories ---
+document.querySelectorAll('.category-header').forEach(header => {
+    header.addEventListener('click', () => {
+        const list = header.nextElementSibling;
+        const chevron = header.querySelector('.fa-chevron-down');
+        list?.classList.toggle('hidden');
+        chevron?.classList.toggle('rotate-180');
+    });
+});
+
+        // --- User Menu Popup Logic ---
+        const userMenuButton = document.getElementById('user-menu-button');
+        const userMenuPopup = document.getElementById('user-menu-popup');
+
+        if (userMenuButton && userMenuPopup) {
+            userMenuButton.addEventListener('click', (event) => {
+                event.stopPropagation();
+                userMenuPopup.classList.toggle('hidden');
+            });
+
+            window.addEventListener('click', (event) => {
+                if (!userMenuButton.contains(event.target) && !userMenuPopup.contains(event.target)) {
+                    userMenuPopup.classList.add('hidden');
+                }
+            });
+        }
+
+        // --- Voice to Text Logic ---
+        const voiceInputButton = document.getElementById('voice-input-button');
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'th-TH';
+            recognition.interimResults = true;
+            recognition.continuous = false;
+
+            let isRecording = false;
+
+            voiceInputButton.addEventListener('click', () => {
+                if (isRecording) {
+                    recognition.stop();
+                } else {
+                    recognition.start();
+                }
+            });
+
+            recognition.onstart = () => {
+                isRecording = true;
+                voiceInputButton.classList.add('text-red-500');
+                messageInput.setAttribute('placeholder', 'กำลังฟัง...');
+            };
+
+            recognition.onend = () => {
+                isRecording = false;
+                voiceInputButton.classList.remove('text-red-500');
+                messageInput.setAttribute('placeholder', 'สอบถามข้อมูลกับ NT AI Assistant...');
+            };
+
+            recognition.onresult = (event) => {
+                let interimTranscript = '';
+                let finalTranscript = '';
+
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        finalTranscript += event.results[i][0].transcript;
+                    } else {
+                        interimTranscript += event.results[i][0].transcript;
+                    }
+                }
+                messageInput.value = finalTranscript + interimTranscript;
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Speech recognition error', event.error);
+                showAlert(`เกิดข้อผิดพลาด: ${event.error}`, 'error');
+            };
+
+        } else {
+            console.warn('Speech Recognition not supported in this browser.');
+            voiceInputButton.style.display = 'none';
+        }
+
+        // Profile Modal logic
+        const profileModal = document.getElementById('profileModal');
+        const closeProfileModalBtn = document.getElementById('closeProfileModalBtn');
+        const sidebarProfileLink = document.querySelector('a[href="/profile"]');
+        if (sidebarProfileLink) {
+          sidebarProfileLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            profileModal.classList.remove('hidden');
+          });
+        }
+        if (closeProfileModalBtn) {
+          closeProfileModalBtn.addEventListener('click', function() {
+            profileModal.classList.add('hidden');
+          });
+        }
+        // Optional: close modal when clicking outside
+        profileModal.addEventListener('click', function(e) {
+          if (e.target === profileModal) {
+            profileModal.classList.add('hidden');
+          }
+        });
+
+        // Profile Modal: Show change password form
+        const openProfileChangePasswordFormBtn = document.getElementById('openProfileChangePasswordForm');
+        const profileChangePasswordForm = document.getElementById('profileChangePasswordForm');
+        if (openProfileChangePasswordFormBtn && profileChangePasswordForm) {
+          openProfileChangePasswordFormBtn.addEventListener('click', function() {
+            profileChangePasswordForm.classList.toggle('hidden');
+          });
+        }
+    </script>
+    
+</body>
+
+
+</html>
+
+<!-- อยากรู้โปรโมชั่น Corporate Ultra Net -->
